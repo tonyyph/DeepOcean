@@ -8,7 +8,7 @@
     "userInterfaceStyle": "dark",
     "icon": "./assets/images/deepocean-fixed.png",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "deploymentTarget": "16.4",
       "bundleIdentifier": "co.deepocean.app",
       "infoPlist": {
