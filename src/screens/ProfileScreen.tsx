@@ -1,13 +1,12 @@
 import { useTranslations, type Language } from "@/core/i18n";
 import { container } from "@/data/container";
 import {
+  EntranceView,
   GlassCard,
   GlowText,
   LanguagePickerSheet,
   LevelUpModal,
   OptionPill,
-  PaywallSheet,
-  PremiumBadge,
   PressableCard,
   ReminderTimePickerSheet,
   ScreenSafeAreaView,
@@ -20,8 +19,7 @@ import {
   UnderwaterCanvas,
   useTheme,
   useThemedStyles,
-  ZoneBackground,
-  type ThemeId
+  ZoneBackground
 } from "@/design-system";
 import {
   checkNewAchievements,
@@ -35,7 +33,6 @@ import { useDiveReminders } from "@/features/notifications";
 import {
   useAchievements,
   usePersonalization,
-  usePremium,
   useSettings,
   useThemeStore
 } from "@/stores";
@@ -44,14 +41,20 @@ import * as Application from "expo-application";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Keyboard, Linking, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  Keyboard,
+  Linking,
+  StyleSheet,
+  Text,
+  TextInput,
+  View
+} from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
   withTiming
 } from "react-native-reanimated";
-import { PremiumSection } from "./ProfileScreen.components";
 import { makeStyles } from "./ProfileScreen.styles";
 const PREFERRED_OPTIONS = [15, 25, 45, 60] as const;
 const SOUND_LEVELS = [
@@ -80,9 +83,6 @@ export default function ProfileScreen() {
   const preferredSessionMinutes = useSettings((s) => s.preferredSessionMinutes);
   const updateSettings = useSettings((s) => s.update);
   const themeId = useThemeStore((s) => s.themeId);
-  const isPremium = usePremium((s) => s.isPremium);
-  const debugPremiumEnabled = usePremium((s) => s.debugPremiumEnabled);
-  const setDebugPremiumEnabled = usePremium((s) => s.setDebugPremiumEnabled);
   const resetOnboarding = usePersonalization((s) => s.resetOnboarding);
   const alreadyUnlocked = useAchievements((s) => s.unlockedTitleAchievements);
   const persistTitleAchievements = useAchievements(
@@ -91,11 +91,7 @@ export default function ProfileScreen() {
   const reminders = useDiveReminders();
   const [langOpen, setLangOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
-  const [paywallOpen, setPaywallOpen] = useState(false);
   const [reminderTimeOpen, setReminderTimeOpen] = useState(false);
-  const [intentTheme, setIntentTheme] = useState<ThemeId | undefined>(
-    undefined
-  );
   const [isEditingName, setIsEditingName] = useState(false);
   const [draftName, setDraftName] = useState("");
   const nameInputRef = useRef<TextInput>(null);
@@ -172,31 +168,32 @@ export default function ProfileScreen() {
   const currentLangLabel = tr.profile.languageNames[language];
   const activeTheme = THEMES[themeId];
   const openPrivacyPolicy = useCallback(() => {
-    void Linking.openURL("https://deepocean.co/privacy");
+    void Linking.openURL("https://deepocean.io.vn/privacy");
   }, []);
+
   const openTerms = useCallback(() => {
-    void Linking.openURL("https://deepocean.co/terms");
+    void Linking.openURL("https://deepocean.io.vn/terms");
   }, []);
-  const openPaywall = useCallback((target?: ThemeId) => {
-    setIntentTheme(target);
-    setThemeOpen(false);
-    setTimeout(() => setPaywallOpen(true), 250); // let sheet finish dismissing
-  }, []);
+
   const xpWidth = useSharedValue(0);
+
   useEffect(() => {
     xpWidth.value = withTiming(progress, {
       duration: 900,
       easing: Easing.bezier(0.16, 1, 0.3, 1)
     });
   }, [progress, xpWidth]);
+
   const xpStyle = useAnimatedStyle(() => ({
     width: `${xpWidth.value * 100}%`
   }));
+
   return (
     <ZoneBackground zone="trench">
       <UnderwaterCanvas zone="trench" />
       <ScreenSafeAreaView style={styles.flex}>
         <ScreenScrollView>
+          <EntranceView index={0}>
           <View style={styles.profileHeader}>
             {!isEditingName && (
               <Text style={styles.headerEyebrow}>{tr.profile.title}</Text>
@@ -278,6 +275,8 @@ export default function ProfileScreen() {
               {tr.profile.level(profile?.level ?? 1)}
             </Text>
           </View>
+          </EntranceView>
+          <EntranceView index={1}>
           <GlassCard radius={t.radii.md} padding={t.spacing[5]}>
             <SectionLabel hint={`${profile?.xp ?? 0} / ${nextLevelXp}`}>
               {tr.profile.xp}
@@ -293,10 +292,8 @@ export default function ProfileScreen() {
               </Animated.View>
             </View>
           </GlassCard>
-          <PremiumSection
-            isPremium={isPremium}
-            onOpenPaywall={() => openPaywall(undefined)}
-          />
+          </EntranceView>
+          <EntranceView index={2}>
           <GlassCard radius={t.radii.md} padding={t.spacing[5]}>
             <SectionLabel>{tr.profile.appearance}</SectionLabel>
             <SettingRow
@@ -305,7 +302,6 @@ export default function ProfileScreen() {
               subtitle={tr.profile.themeDesc}
               value={activeTheme.name}
               onPress={() => setThemeOpen(true)}
-              badge={activeTheme.premium && <PremiumBadge />}
             />
             <SettingRow
               type="nav"
@@ -323,6 +319,8 @@ export default function ProfileScreen() {
               divider={false}
             />
           </GlassCard>
+          </EntranceView>
+          <EntranceView index={3}>
           <GlassCard radius={t.radii.md} padding={t.spacing[5]}>
             <SectionLabel>{tr.profile.settings}</SectionLabel>
             <SettingRow
@@ -383,6 +381,8 @@ export default function ProfileScreen() {
               </View>
             </View>
           </GlassCard>
+          </EntranceView>
+          <EntranceView index={4}>
           <GlassCard radius={t.radii.md} padding={t.spacing[5]}>
             <SectionLabel>{tr.profile.notifications}</SectionLabel>
             <SettingRow
@@ -406,6 +406,8 @@ export default function ProfileScreen() {
               />
             )}
           </GlassCard>
+          </EntranceView>
+          <EntranceView index={5}>
           <GlassCard radius={t.radii.md} padding={t.spacing[5]}>
             <SectionLabel>{tr.profile.account}</SectionLabel>
             <SettingRow
@@ -426,28 +428,10 @@ export default function ProfileScreen() {
               }}
             />
           </GlassCard>
-          {__DEV__ && process.env.EXPO_PUBLIC_ENABLE_PREMIUM === "true" && (
-            <GlassCard radius={t.radii.md} padding={t.spacing[5]}>
-              <SectionLabel>{tr.profile.developer}</SectionLabel>
-              <SettingRow
-                type="switch"
-                title={tr.profile.devEnablePremium}
-                subtitle={tr.profile.devEnablePremiumDesc}
-                value={debugPremiumEnabled}
-                onChange={setDebugPremiumEnabled}
-                divider={false}
-              />
-            </GlassCard>
-          )}
+          </EntranceView>
+          <EntranceView index={6}>
           <GlassCard radius={t.radii.md} padding={t.spacing[5]}>
-            <SectionLabel>{tr.profile.about}</SectionLabel>
-            <View style={styles.aboutRow}>
-              <Text style={styles.aboutLabel}>{tr.profile.appVersion}</Text>
-              <Text style={styles.aboutValue}>
-                {Application.nativeApplicationVersion ??
-                  tr.profile.appVersionValue}
-              </Text>
-            </View>
+            <SectionLabel>{tr.profile.legal}</SectionLabel>
             <SettingRow
               type="nav"
               title={tr.profile.privacyPolicy}
@@ -459,16 +443,28 @@ export default function ProfileScreen() {
               onPress={openTerms}
               divider={false}
             />
+          </GlassCard>
+          </EntranceView>
+          <EntranceView index={7}>
+          <GlassCard radius={t.radii.md} padding={t.spacing[5]}>
+            <SectionLabel>{tr.profile.about}</SectionLabel>
+            <View style={styles.aboutRow}>
+              <Text style={styles.aboutLabel}>{tr.profile.appVersion}</Text>
+              <Text style={styles.aboutValue}>
+                {Application.nativeApplicationVersion ??
+                  tr.profile.appVersionValue}
+              </Text>
+            </View>
             <View style={[styles.aboutRow, { marginTop: t.spacing[2] }]}>
               <Text style={styles.aboutTagline}>{tr.profile.builtWith}</Text>
             </View>
           </GlassCard>
+          </EntranceView>
         </ScreenScrollView>
       </ScreenSafeAreaView>
       <ThemePickerSheet
         visible={themeOpen}
         onDismiss={() => setThemeOpen(false)}
-        onRequestPaywall={(id) => openPaywall(id)}
       />
       <LanguagePickerSheet
         visible={langOpen}
@@ -488,11 +484,6 @@ export default function ProfileScreen() {
           setReminderTimeOpen(false);
         }}
         onDismiss={() => setReminderTimeOpen(false)}
-      />
-      <PaywallSheet
-        visible={paywallOpen}
-        onDismiss={() => setPaywallOpen(false)}
-        intentTheme={intentTheme}
       />
       <LevelUpModal
         visible={rewardQueue[0]?.type === "levelUp"}

@@ -1,13 +1,13 @@
 import { useTranslations } from "@/core/i18n";
-import { canUseTheme, usePremium, useThemeStore } from "@/stores";
+import { useThemeStore } from "@/stores";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { MotiView } from "moti";
 import { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { EntranceView } from "../animations";
 import { GlowText } from "../atoms/GlowText";
-import { PremiumBadge } from "../atoms/PremiumBadge";
 import { PressableCard } from "../atoms/PressableCard";
 import { Sheet } from "../atoms/Sheet";
 import { ThemeSwatch } from "../atoms/ThemeSwatch";
@@ -16,33 +16,25 @@ import { combineThemes, THEME_LIST, THEMES } from "../themes";
 import { useTheme } from "../useTheme";
 import { useThemedStyles } from "../useThemedStyles";
 
-const SWATCH_SIZE = 62;
-const SWATCH_ITEM_WIDTH = 92;
+const SWATCH_SIZE = 48;
+const SWATCH_ITEM_WIDTH = 78;
 
 type Props = {
   visible: boolean;
   onDismiss: () => void;
-  /** Called when the user requests to open the paywall (locked theme tapped). */
-  onRequestPaywall: (themeId: ThemeId) => void;
 };
 
 /**
  * ThemePickerSheet — a horizontal carousel of theme swatches with a live
- * preview + descriptions. Tapping a locked premium theme triggers paywall.
+ * preview + descriptions.
  */
-export function ThemePickerSheet({
-  visible,
-  onDismiss,
-  onRequestPaywall
-}: Props) {
+export function ThemePickerSheet({ visible, onDismiss }: Props) {
   const styles = useThemedStyles(makeStyles);
   const t = useTheme();
   const tr = useTranslations();
   const insets = useSafeAreaInsets();
   const activeId = useThemeStore((s) => s.themeId);
   const setTheme = useThemeStore((s) => s.setTheme);
-  const isPremium = usePremium((s) => s.isPremium);
-  const unlocked = usePremium((s) => s.unlockedThemes);
 
   const [draftTheme, setDraftTheme] = useState<ThemeId | null>(null);
   const selected = draftTheme ?? activeId;
@@ -52,16 +44,9 @@ export function ThemePickerSheet({
     onDismiss();
   }, [onDismiss]);
 
-  const handlePick = useCallback(
-    (id: ThemeId, premium: boolean) => {
-      if (!canUseTheme(id, premium, isPremium, unlocked)) {
-        onRequestPaywall(id);
-        return;
-      }
-      setDraftTheme(id);
-    },
-    [isPremium, unlocked, onRequestPaywall]
-  );
+  const handlePick = useCallback((id: ThemeId) => {
+    setDraftTheme(id);
+  }, []);
 
   const handleApply = useCallback(() => {
     setTheme(selected);
@@ -83,87 +68,70 @@ export function ThemePickerSheet({
         overScrollMode="never"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <GlowText shadow={false} size={20} style={styles.title}>
-            {tr.profile.themePickerTitle}
-          </GlowText>
-          <Text style={styles.subtitle}>{tr.profile.themePickerSub}</Text>
-        </View>
-        <View
-          style={[
-            styles.membershipBanner,
-            isPremium
-              ? styles.membershipBannerPremium
-              : styles.membershipBannerFree
-          ]}
-        >
-          <Text style={styles.membershipBannerTitle}>
-            {isPremium
-              ? tr.profile.themePickerPremiumActive
-              : tr.profile.themeLockedCount(
-                  THEME_LIST.filter((theme) => theme.premium).length
-                )}
-          </Text>
-        </View>
-
+        <EntranceView index={0} distance={8}>
+          <View style={styles.header}>
+            <GlowText shadow={false} size={20} style={styles.title}>
+              {tr.profile.themePickerTitle}
+            </GlowText>
+            <Text style={styles.subtitle}>{tr.profile.themePickerSub}</Text>
+          </View>
+        </EntranceView>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.swatchScroll}
           contentContainerStyle={styles.swatchRow}
         >
-          {THEME_LIST.map((th) => {
-            const locked = !canUseTheme(th.id, th.premium, isPremium, unlocked);
+          {THEME_LIST.map((th, index) => {
             const isSelected = th.id === selected;
             return (
-              <Pressable
+              <EntranceView
                 key={th.id}
-                onPress={() => handlePick(th.id, th.premium)}
-                style={[
-                  styles.swatchItem,
-                  isSelected && styles.swatchItemSelected,
-                  locked && styles.swatchItemLocked
-                ]}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
-                accessibilityLabel={`${th.name}${
-                  locked ? `, ${tr.profile.proOnly}` : ""
-                }`}
+                index={Math.min(index, 10)}
+                delayMs={24}
+                distance={8}
               >
-                <MotiView
-                  from={{ scale: 0.96 }}
-                  animate={{ scale: isSelected ? 1.05 : 1 }}
-                  transition={{ type: "spring", damping: 16, stiffness: 220 }}
-                  style={styles.swatchMotion}
-                >
-                  <ThemeSwatch
-                    theme={th}
-                    size={SWATCH_SIZE}
-                    active={isSelected}
-                  />
-                  {locked && (
-                    <View style={styles.lockBadge}>
-                      <PremiumBadge variant="lock" label={tr.profile.proOnly} />
-                    </View>
-                  )}
-                </MotiView>
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.82}
+                <Pressable
+                  onPress={() => handlePick(th.id)}
                   style={[
-                    styles.swatchLabel,
-                    isSelected && { color: th.colors.accent }
+                    styles.swatchItem,
+                    isSelected && styles.swatchItemSelected
                   ]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                  accessibilityLabel={th.name}
                 >
-                  {th.name}
-                </Text>
-              </Pressable>
+                  <MotiView
+                    from={{ scale: 0.96 }}
+                    animate={{ scale: isSelected ? 1.05 : 1 }}
+                    transition={{ type: "spring", damping: 16, stiffness: 220 }}
+                    style={styles.swatchMotion}
+                  >
+                    <ThemeSwatch
+                      theme={th}
+                      size={SWATCH_SIZE}
+                      active={isSelected}
+                    />
+                  </MotiView>
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.82}
+                    style={[
+                      styles.swatchLabel,
+                      isSelected && { color: th.colors.accent }
+                    ]}
+                  >
+                    {th.name}
+                  </Text>
+                </Pressable>
+              </EntranceView>
             );
           })}
         </ScrollView>
 
-        <View style={styles.previewCard}>
+        <EntranceView index={2}>
+          <View style={styles.previewCard}>
           <View style={styles.previewHeader}>
             <View
               style={[
@@ -230,26 +198,29 @@ export function ThemePickerSheet({
               </Text>
             </View>
           </View>
-        </View>
+          </View>
+        </EntranceView>
 
-        <View style={styles.actions}>
-          <PressableCard
-            haptic="medium"
-            onPress={handleApply}
-            accessibilityRole="button"
-            accessibilityLabel={tr.profile.applyTheme}
-          >
-            <Text style={styles.applyText}>{tr.profile.applyTheme}</Text>
-          </PressableCard>
-          <PressableCard
-            haptic="light"
-            onPress={onDismiss}
-            accessibilityRole="button"
-            accessibilityLabel={tr.profile.cancel}
-          >
-            <Text style={styles.cancelText}>{tr.profile.cancel}</Text>
-          </PressableCard>
-        </View>
+        <EntranceView index={3}>
+          <View style={styles.actions}>
+            <PressableCard
+              haptic="medium"
+              onPress={handleApply}
+              accessibilityRole="button"
+              accessibilityLabel={tr.profile.applyTheme}
+            >
+              <Text style={styles.applyText}>{tr.profile.applyTheme}</Text>
+            </PressableCard>
+            <PressableCard
+              haptic="light"
+              onPress={onDismiss}
+              accessibilityRole="button"
+              accessibilityLabel={tr.profile.cancel}
+            >
+              <Text style={styles.cancelText}>{tr.profile.cancel}</Text>
+            </PressableCard>
+          </View>
+        </EntranceView>
       </BottomSheetScrollView>
     </Sheet>
   );
@@ -292,30 +263,6 @@ const makeStyles = (t: AppTheme) =>
     header: {
       gap: t.spacing[1]
     },
-    membershipBanner: {
-      borderRadius: t.radii.md,
-      borderWidth: StyleSheet.hairlineWidth,
-      paddingHorizontal: t.spacing[4],
-      paddingVertical: t.spacing[3],
-      minHeight: 44,
-      justifyContent: "center"
-    },
-    membershipBannerPremium: {
-      borderColor: t.colors.borderStrong,
-      backgroundColor: t.colors.panelStrong
-    },
-    membershipBannerFree: {
-      borderColor: t.colors.borderStrong,
-      backgroundColor: t.colors.panelStrong
-    },
-    membershipBannerTitle: {
-      color: t.colors.text,
-      fontSize: 12,
-      lineHeight: 17,
-      letterSpacing: 0.6,
-      fontFamily: t.fonts.label,
-      textAlign: "center"
-    },
     title: {
       color: t.colors.text,
       fontSize: 20,
@@ -343,8 +290,8 @@ const makeStyles = (t: AppTheme) =>
       justifyContent: "space-between",
       gap: t.spacing[2],
       width: SWATCH_ITEM_WIDTH,
-      minHeight: 108,
-      paddingHorizontal: t.spacing[2],
+      minHeight: 80,
+      paddingHorizontal: t.spacing[3],
       paddingVertical: t.spacing[2],
       borderRadius: t.radii.md,
       borderWidth: StyleSheet.hairlineWidth,
@@ -359,9 +306,6 @@ const makeStyles = (t: AppTheme) =>
       justifyContent: "center",
       minHeight: SWATCH_SIZE + 10
     },
-    swatchItemLocked: {
-      opacity: 0.72
-    },
     swatchLabel: {
       color: t.colors.textSecondary,
       fontSize: 12,
@@ -369,11 +313,6 @@ const makeStyles = (t: AppTheme) =>
       letterSpacing: 0.8,
       maxWidth: SWATCH_ITEM_WIDTH - t.spacing[3],
       textAlign: "center"
-    },
-    lockBadge: {
-      position: "absolute",
-      top: 2,
-      right: -8
     },
     previewCard: {
       padding: t.spacing[4],

@@ -4,10 +4,10 @@ import { container } from "@/data/container";
 import {
   ActionButton,
   AppHeader,
+  EntranceView,
   GlassCard,
   GuidanceCard,
   OptionPill,
-  PaywallSheet,
   ScreenSafeAreaView,
   ScreenScrollView,
   SectionLabel,
@@ -20,7 +20,7 @@ import {
   type AppTheme
 } from "@/design-system";
 import { MOODS, type Language } from "@/domain/entities";
-import { buildAIContext, useAskAgainLimit } from "@/features/ai";
+import { buildAIContext } from "@/features/ai";
 import {
   useDailyMotivation,
   useDailyRecommendation,
@@ -28,11 +28,11 @@ import {
 } from "@/features/diver";
 import { diverKeys } from "@/features/diver/hooks";
 import { selectCurrentMood, useMoodRecord, useSetMood } from "@/features/mood";
-import { usePremium, useSettings } from "@/stores";
+import { useSettings } from "@/stores";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { ProInsights } from "./ai/ProInsights";
+import { DeepInsights } from "./ai/DeepInsights";
 
 function stableMoodRank(mood: string): number {
   let hash = 0;
@@ -67,13 +67,11 @@ export default function AIScreen() {
 
   const { mutate: setMood } = useSetMood();
   const selectedMood = selectCurrentMood(moodRecord);
-  const [paywallOpen, setPaywallOpen] = useState(false);
   const [manualRefreshing, setManualRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
   const manualRefreshingRef = useRef(false);
   const mountedRef = useRef(true);
   const tr = useTranslations();
-  const isPremium = usePremium((s) => s.isPremium);
   const language = useSettings((s) => s.language);
   const queryClient = useQueryClient();
 
@@ -97,21 +95,13 @@ export default function AIScreen() {
     };
   }, []);
 
-  const handleOpenPaywall = useCallback((_reason?: string) => {
-    setPaywallOpen(true);
-  }, []);
-  const { askAgainUsesLeft, consumeAskAgain } = useAskAgainLimit({
-    isPremium,
-    onLimitReached: handleOpenPaywall
-  });
   const aiRefreshInFlight =
     isFetching || motivationFetching || manualRefreshing;
   const canAskAgain = !aiRefreshInFlight;
 
   const runAIRefresh = useCallback(
-    (shouldConsumeAskAgain: boolean) => {
+    () => {
       if (manualRefreshingRef.current || aiRefreshInFlight) return;
-      if (shouldConsumeAskAgain && !consumeAskAgain()) return;
 
       manualRefreshingRef.current = true;
       setManualRefreshing(true);
@@ -148,17 +138,16 @@ export default function AIScreen() {
     },
     [
       aiRefreshInFlight,
-      consumeAskAgain,
       language,
       queryClient,
       tr.ai.refreshError
     ]
   );
   const handleRefreshAI = useCallback(() => {
-    runAIRefresh(true);
+    runAIRefresh();
   }, [runAIRefresh]);
   const handleMoodRefreshAI = useCallback(() => {
-    runAIRefresh(false);
+    runAIRefresh();
   }, [runAIRefresh]);
 
   const randomMoods = STABLE_RANDOM_MOODS;
@@ -171,104 +160,110 @@ export default function AIScreen() {
       />
       <ScreenSafeAreaView style={styles.flex}>
         <ScreenScrollView>
-          <AppHeader title={tr.ai.title} subtitle={tr.ai.subtitle} size={28} />
+          <EntranceView index={0}>
+            <AppHeader title={tr.ai.title} subtitle={tr.ai.subtitle} size={28} />
+          </EntranceView>
           {sessions.length === 0 && (
-            <GuidanceCard
-              storageKey="guidance.ai.first"
-              title={tr.guidance.ai.title}
-              body={tr.guidance.ai.body}
-              dismissLabel={tr.common.dismiss}
-              icon="sparkles-outline"
-            />
+            <EntranceView index={1}>
+              <GuidanceCard
+                storageKey="guidance.ai.first"
+                title={tr.guidance.ai.title}
+                body={tr.guidance.ai.body}
+                dismissLabel={tr.common.dismiss}
+                icon="sparkles-outline"
+              />
+            </EntranceView>
           )}
 
-          <GlassCard radius={t.radii.md}>
-            <SectionLabel>{tr.ai.today}</SectionLabel>
-            {recommendationLoading ? (
-              <AiTextSkeleton />
-            ) : (
-              <Text style={styles.body}>
-                {isFetching ? tr.ai.listening : (recommendation ?? "—")}
-              </Text>
-            )}
-            <View style={styles.askWrap}>
-              <ActionButton
-                label={tr.ai.askAgain}
-                icon="sparkles"
-                tone="secondary"
-                size="sm"
-                fullWidth
-                onPress={handleRefreshAI}
-                disabled={!canAskAgain}
-              />
-              {!isPremium && (
-                <Text style={styles.askLimitText}>
-                  {tr.ai.askAgainRetriesLeft(askAgainUsesLeft)}
+          <EntranceView index={2}>
+            <GlassCard radius={t.radii.md}>
+              <SectionLabel>{tr.ai.today}</SectionLabel>
+              {recommendationLoading ? (
+                <AiTextSkeleton />
+              ) : (
+                <Text style={styles.body}>
+                  {isFetching ? tr.ai.listening : (recommendation ?? "—")}
                 </Text>
               )}
-              {refreshError != null && (
-                <Text style={styles.refreshErrorText}>{refreshError}</Text>
-              )}
-            </View>
-          </GlassCard>
+              <View style={styles.askWrap}>
+                <ActionButton
+                  label={tr.ai.askAgain}
+                  icon="sparkles"
+                  tone="secondary"
+                  size="sm"
+                  fullWidth
+                  onPress={handleRefreshAI}
+                  disabled={!canAskAgain}
+                />
+                {refreshError != null && (
+                  <Text style={styles.refreshErrorText}>{refreshError}</Text>
+                )}
+              </View>
+            </GlassCard>
+          </EntranceView>
 
           {motivationLoading ? (
-            <AiCardSkeleton />
+            <EntranceView index={3}>
+              <AiCardSkeleton />
+            </EntranceView>
           ) : (
             motivation && (
-              <GlassCard radius={t.radii.md}>
-                <SectionLabel>{tr.ai.nudge}</SectionLabel>
-                <Text style={styles.nudge}>{motivation}</Text>
-              </GlassCard>
+              <EntranceView index={3}>
+                <GlassCard radius={t.radii.md}>
+                  <SectionLabel>{tr.ai.nudge}</SectionLabel>
+                  <Text style={styles.nudge}>{motivation}</Text>
+                </GlassCard>
+              </EntranceView>
             )
           )}
 
           {summaryLoading ? (
-            <AiCardSkeleton />
+            <EntranceView index={4}>
+              <AiCardSkeleton />
+            </EntranceView>
           ) : (
             lastSummary && (
-              <GlassCard radius={t.radii.md}>
-                <SectionLabel>{tr.ai.lastExpedition}</SectionLabel>
-                <Text style={styles.body}>{lastSummary}</Text>
-              </GlassCard>
+              <EntranceView index={4}>
+                <GlassCard radius={t.radii.md}>
+                  <SectionLabel>{tr.ai.lastExpedition}</SectionLabel>
+                  <Text style={styles.body}>{lastSummary}</Text>
+                </GlassCard>
+              </EntranceView>
             )
           )}
 
-          {/* PRO INSIGHTS BLOCK */}
-          <ProInsights
-            isPremium={isPremium}
-            onUnlock={handleOpenPaywall}
-            theme={t}
-            tr={tr}
-            selectedMood={selectedMood}
-            randomMoods={randomMoods}
-          />
+          <EntranceView index={5}>
+            <DeepInsights
+              theme={t}
+              tr={tr}
+              selectedMood={selectedMood}
+              randomMoods={randomMoods}
+            />
+          </EntranceView>
 
-          <GlassCard radius={t.radii.md}>
-            <SectionLabel>{tr.ai.mood}</SectionLabel>
-            <Text style={styles.bodyMuted}>{tr.ai.moodPrompt}</Text>
-            <View style={styles.moodGrid}>
-              {randomMoods.map((m) => (
-                <OptionPill
-                  key={m}
-                  label={tr.ai.moodLabels[m]}
-                  active={selectedMood === m}
-                  onPress={() => {
-                    setMood(m);
-                    if (canAskAgain) handleMoodRefreshAI();
-                  }}
-                  containerStyle={styles.moodItem}
-                />
-              ))}
-            </View>
-          </GlassCard>
+          <EntranceView index={6}>
+            <GlassCard radius={t.radii.md}>
+              <SectionLabel>{tr.ai.mood}</SectionLabel>
+              <Text style={styles.bodyMuted}>{tr.ai.moodPrompt}</Text>
+              <View style={styles.moodGrid}>
+                {randomMoods.map((m) => (
+                  <OptionPill
+                    key={m}
+                    label={tr.ai.moodLabels[m]}
+                    active={selectedMood === m}
+                    onPress={() => {
+                      setMood(m);
+                      if (canAskAgain) handleMoodRefreshAI();
+                    }}
+                    containerStyle={styles.moodItem}
+                  />
+                ))}
+              </View>
+            </GlassCard>
+          </EntranceView>
         </ScreenScrollView>
       </ScreenSafeAreaView>
 
-      <PaywallSheet
-        visible={paywallOpen}
-        onDismiss={() => setPaywallOpen(false)}
-      />
     </ZoneBackground>
   );
 }
@@ -325,14 +320,6 @@ const makeStyles = (t: AppTheme) =>
     askWrap: { marginTop: t.spacing[4] },
     refreshErrorText: {
       color: t.colors.danger,
-      fontSize: 12,
-      lineHeight: 18,
-      textAlign: "center",
-      marginTop: t.spacing[2],
-      fontFamily: t.fonts.body
-    },
-    askLimitText: {
-      color: t.colors.textSecondary,
       fontSize: 12,
       lineHeight: 18,
       textAlign: "center",

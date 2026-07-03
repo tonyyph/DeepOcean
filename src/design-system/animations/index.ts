@@ -1,10 +1,9 @@
 export { useStaggerEntrance } from "./hooks/useStaggerEntrance";
 export { useCountUp } from "./hooks/useCountUp";
 export { usePulseGlow } from "./hooks/usePulseGlow";
-export { useShimmer } from "./hooks/useShimmer";
 export { useSpringPress } from "./hooks/useSpringPress";
-export { useScrollParallax } from "./hooks/useScrollParallax";
 export { CountUpText } from "./components/CountUpText";
+export { EntranceView } from "./components/EntranceView";
 export { ShimmerOverlay } from "./components/ShimmerOverlay";
 export { FloatingLabel } from "./components/FloatingLabel";
 export { ParticleBurst } from "./components/ParticleBurst";

@@ -3,19 +3,18 @@ import { useScreenTransitionLoading } from "@/core/navigation/screenTransitionLo
 import {
   AppHeader,
   CreatureStorySheet,
+  EntranceView,
   GlassCard,
   GuidanceCard,
-  PaywallSheet,
-  PremiumBadge,
   ScreenSafeAreaView,
   SectionSkeleton,
   Skeleton,
-  ZoneSetCompleteModal,
-  type StoryRow,
   UnderwaterCanvas,
   ZoneBackground,
+  ZoneSetCompleteModal,
   useTheme,
-  useThemedStyles
+  useThemedStyles,
+  type StoryRow
 } from "@/design-system";
 import type { CollectionEntry } from "@/domain/entities";
 import { useCollection } from "@/features/diver";
@@ -27,10 +26,16 @@ import {
   rarityColor,
   type OceanZone
 } from "@/features/ocean";
-import { useAchievements, usePremium } from "@/stores";
+import { useAchievements } from "@/stores";
 import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type ListRenderItemInfo } from "@shopify/flash-list";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -72,7 +77,6 @@ export default function CollectionScreen() {
   const t = useTheme();
   const tr = useTranslations();
   const styles = useThemedStyles(makeStyles);
-  const isPremium = usePremium((s) => s.isPremium);
   useScreenTransitionLoading(isLoading, "collection");
 
   const completedZoneSets = useAchievements((s) => s.completedZoneSets);
@@ -80,8 +84,9 @@ export default function CollectionScreen() {
 
   const [activeRow, setActiveRow] = useState<StoryRow | null>(null);
   const [storyOpen, setStoryOpen] = useState(false);
-  const [paywallOpen, setPaywallOpen] = useState(false);
-  const [codexCompleteZone, setCodexCompleteZone] = useState<OceanZone | null>(null);
+  const [codexCompleteZone, setCodexCompleteZone] = useState<OceanZone | null>(
+    null
+  );
   const [rarityFilter, setRarityFilter] = useState<RarityFilter>("all");
 
   const rows = useMemo<StoryRow[]>(() => {
@@ -157,7 +162,10 @@ export default function CollectionScreen() {
       if (s.complete && !prevCompletedRef.current.has(s.zone)) {
         const isNew = markZoneSetComplete(s.zone);
         if (isNew) {
-          prevCompletedRef.current = new Set([...prevCompletedRef.current, s.zone]);
+          prevCompletedRef.current = new Set([
+            ...prevCompletedRef.current,
+            s.zone
+          ]);
           // Defer to avoid synchronous setState-in-effect lint violation
           setTimeout(() => setCodexCompleteZone(s.zone), 0);
           break;
@@ -195,52 +203,9 @@ export default function CollectionScreen() {
     setStoryOpen(true);
   }, []);
 
-  const handlePaywall = useCallback(() => {
-    setPaywallOpen(true);
-  }, []);
-
   const renderListHeader = useCallback(
     () => (
       <View style={styles.stickyFilterWrap}>
-        {/* Zone Codex strip */}
-        <View style={styles.codexBlock}>
-          <Text style={styles.codexTitle}>{tr.codex.setsTitle}</Text>
-          <ScrollView
-            horizontal
-            overScrollMode="never"
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.codexRow}
-          >
-            {zoneSets.map((s) => (
-              <View
-                key={s.zone}
-                style={[
-                  styles.codexCard,
-                  s.complete && { borderColor: t.colors.accent }
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.codexZoneLabel,
-                    s.complete && { color: t.colors.accent }
-                  ]}
-                  numberOfLines={1}
-                >
-                  {s.label}
-                </Text>
-                <Text style={styles.codexProgress}>
-                  {tr.codex.setProgress(s.found, s.total)}
-                </Text>
-                {s.complete && (
-                  <Text style={[styles.codexComplete, { color: t.colors.accent }]}>
-                    {tr.codex.setComplete}
-                  </Text>
-                )}
-              </View>
-            ))}
-          </ScrollView>
-        </View>
-
         <View style={styles.compactFilterBlock}>
           <Text style={styles.filterTitle}>{tr.collection.filters.rarity}</Text>
           <ScrollView
@@ -277,39 +242,17 @@ export default function CollectionScreen() {
             })}
           </ScrollView>
         </View>
-        {!isPremium && (
-          <Pressable
-            onPress={handlePaywall}
-            style={styles.proCallout}
-            accessibilityRole="button"
-            accessibilityLabel={tr.collection.story.proUnlockCta}
-          >
-            <PremiumBadge variant="lock" />
-            <Text style={styles.proCalloutText} numberOfLines={2}>
-              {tr.collection.story.proLocked}
-            </Text>
-            <Ionicons
-              name="chevron-forward"
-              size={16}
-              color={t.colors.textMuted}
-            />
-          </Pressable>
-        )}
       </View>
     ),
     [
-      handlePaywall,
-      isPremium,
       rarityFilter,
       rarityOptions,
       styles,
       t.colors.accent,
-      t.colors.textMuted,
       tr.codex.setsTitle,
       tr.codex.setProgress,
       tr.codex.setComplete,
       tr.collection.filters.rarity,
-      tr.collection.story.proLocked,
       zoneSets
     ]
   );
@@ -321,17 +264,17 @@ export default function CollectionScreen() {
   );
 
   const renderItem = useCallback(
-    ({ item }: ListRenderItemInfo<StoryRow | number>) =>
+    ({ item, index }: ListRenderItemInfo<StoryRow | number>) =>
       typeof item === "number" ? (
         <CollectionRowSkeleton />
       ) : (
         <CollectionRow
           row={item}
-          isPremium={isPremium}
+          index={index}
           onPress={handleRowPress}
         />
       ),
-    [isPremium, handleRowPress]
+    [handleRowPress]
   );
 
   const getItemType = useCallback(
@@ -343,28 +286,31 @@ export default function CollectionScreen() {
   return (
     <ZoneBackground zone="abyss">
       <UnderwaterCanvas zone="abyss" particleCount={20} />
-      <ScreenSafeAreaView style={styles.flex}>
+      <ScreenSafeAreaView style={styles.container}>
         <View style={styles.headerWrap}>
-          <AppHeader
-            title={tr.collection.title}
-            subtitle={tr.collection.catalogued(discoveredCount, rows.length)}
-            size={28}
-          />
-          {discoveredCount === 0 && !isLoading && (
-            <GuidanceCard
-              storageKey="guidance.collection.first"
-              title={tr.guidance.collection.title}
-              body={tr.guidance.collection.body}
-              dismissLabel={tr.common.dismiss}
-              icon="book-outline"
+          <EntranceView index={0}>
+            <AppHeader
+              title={tr.collection.title}
+              subtitle={tr.collection.catalogued(discoveredCount, rows.length)}
+              size={28}
             />
+          </EntranceView>
+          {discoveredCount === 0 && !isLoading && (
+            <EntranceView index={1}>
+              <GuidanceCard
+                storageKey="guidance.collection.first"
+                title={tr.guidance.collection.title}
+                body={tr.guidance.collection.body}
+                dismissLabel={tr.common.dismiss}
+                icon="book-outline"
+              />
+            </EntranceView>
           )}
         </View>
         <FlashList<StoryRow | number>
           data={isLoading ? skeletonRows : filteredRows}
           keyExtractor={keyExtractor}
           drawDistance={height * 1.5}
-          extraData={isPremium}
           showsVerticalScrollIndicator={false}
           renderItem={renderItem}
           ListHeaderComponent={renderListHeader}
@@ -387,12 +333,6 @@ export default function CollectionScreen() {
         visible={storyOpen}
         onDismiss={() => setStoryOpen(false)}
         row={activeRow}
-        onRequestPaywall={handlePaywall}
-      />
-
-      <PaywallSheet
-        visible={paywallOpen}
-        onDismiss={() => setPaywallOpen(false)}
       />
 
       <ZoneSetCompleteModal
@@ -408,13 +348,13 @@ const Separator = () => <View style={separatorStyles.sep} />;
 
 type RowProps = {
   row: StoryRow;
-  isPremium: boolean;
+  index: number;
   onPress: (row: StoryRow) => void;
 };
 
 const CollectionRow = React.memo(function CollectionRow({
   row,
-  isPremium,
+  index,
   onPress
 }: RowProps) {
   const t = useTheme();
@@ -425,10 +365,13 @@ const CollectionRow = React.memo(function CollectionRow({
   const handlePress = useCallback(() => onPress(row), [onPress, row]);
 
   return (
-    <Pressable
-      onPress={handlePress}
-      accessibilityRole="button"
-      accessibilityLabel={row.seen ? row.name : tr.collection.story.lockedTitle}
+    <EntranceView index={Math.min(index, 8)} delayMs={28} distance={10}>
+      <Pressable
+        onPress={handlePress}
+        accessibilityRole="button"
+        accessibilityLabel={
+          row.seen ? row.name : tr.collection.story.lockedTitle
+        }
     >
       <GlassCard radius={t.radii.lg} blur={false}>
         <View style={styles.itemRow}>
@@ -460,33 +403,15 @@ const CollectionRow = React.memo(function CollectionRow({
               >
                 {row.seen ? row.name : tr.collection.undiscovered}
               </Text>
-              {row.seen && !isPremium && (
-                <View style={styles.proHint}>
-                  <Ionicons
-                    name="lock-closed"
-                    size={10}
-                    color={t.colors.premium}
-                  />
-                </View>
-              )}
             </View>
             <Text style={styles.zoneLabel}>
               {row.seen ? row.zone : "???"} · {row.rarity.toUpperCase()}
               {row.count > 1 ? `  ×${row.count}` : ""}
             </Text>
-            {row.seen && isPremium ? (
+            {row.seen ? (
               <Text style={styles.desc} numberOfLines={2}>
                 {row.description}
               </Text>
-            ) : row.seen ? (
-              <View style={styles.premiumTeaserWrap}>
-                <Text style={styles.premiumRibbonText}>
-                  {tr.collection.filters.proDetailsLabel}
-                </Text>
-                <Text style={styles.premiumTeaser} numberOfLines={2}>
-                  {tr.collection.story.proLocked}
-                </Text>
-              </View>
             ) : (
               <Text style={styles.whisper} numberOfLines={2}>
                 {tr.collection.story.lockedBody}
@@ -500,15 +425,16 @@ const CollectionRow = React.memo(function CollectionRow({
           />
         </View>
       </GlassCard>
-    </Pressable>
+      </Pressable>
+    </EntranceView>
   );
 }, areCollectionRowsEqual);
 
 function areCollectionRowsEqual(prev: RowProps, next: RowProps): boolean {
   return (
-    prev.isPremium === next.isPremium &&
     prev.onPress === next.onPress &&
     prev.row.id === next.row.id &&
+    prev.index === next.index &&
     prev.row.seen === next.row.seen &&
     prev.row.count === next.row.count &&
     prev.row.rarity === next.row.rarity &&
@@ -532,12 +458,6 @@ function CollectionRowSkeleton() {
         <View style={styles.flex}>
           <View style={styles.nameRow}>
             <Skeleton style={styles.nameSkeleton} />
-            <Skeleton
-              style={styles.lockSkeleton}
-              width={18}
-              height={18}
-              radius={9}
-            />
           </View>
           <Skeleton style={styles.metaSkeleton} />
           <SectionSkeleton
