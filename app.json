@@ -12,9 +12,6 @@
       "deploymentTarget": "16.4",
       "bundleIdentifier": "co.deepocean.app",
       "infoPlist": {
-        "UIBackgroundModes": [
-          "audio"
-        ],
         "ITSAppUsesNonExemptEncryption": false,
         "NSSupportsLiveActivities": true,
         "NSSupportsLiveActivitiesFrequentUpdates": true,
@@ -50,11 +47,12 @@
       [
         "expo-audio",
         {
-          "enableBackgroundPlayback": true,
+          "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false,
           "microphonePermission": "Deep Ocean uses the microphone only when you choose an audio feature that needs recording."
         }
       ],
+      "./plugins/with-foreground-audio-only",
       [
         "expo-splash-screen",
         {

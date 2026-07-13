@@ -119,7 +119,7 @@ class AmbientAudioManagerImpl {
       await setAudioModeAsync({
         allowsRecording: false,
         playsInSilentMode: true,
-        shouldPlayInBackground: true,
+        shouldPlayInBackground: false,
         interruptionMode: "duckOthers",
         shouldRouteThroughEarpiece: false,
         allowsBackgroundRecording: false
