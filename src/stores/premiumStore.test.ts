@@ -1,3 +1,5 @@
+import type { TrialState } from "@/domain/entities";
+
 describe("premiumStore debug toggle", () => {
   const setup = () => {
     jest.resetModules();
@@ -47,7 +49,10 @@ describe("premiumStore debug toggle", () => {
         activePlan: "lifetime",
         resolvedAt: Date.now()
       })),
-      startTrial: jest.fn(async () => null),
+      startTrial: jest.fn(
+        async (_planId: "annual" | "monthly"): Promise<TrialState | null> =>
+          null
+      ),
       validatePromoCode: jest.fn(async () => ({
         valid: false,
         reason: "not_found"
@@ -73,7 +78,7 @@ describe("premiumStore debug toggle", () => {
     return { usePremium: usePremium!, premiumGatewayMock };
   };
 
-  test("free all-access keeps premium enabled when entitlement is false", async () => {
+  test("debug premium follows the local override without an entitlement", () => {
     const { usePremium } = setup();
 
     usePremium.setState({ entitlementPremium: false, isPremium: false });
@@ -81,8 +86,8 @@ describe("premiumStore debug toggle", () => {
     expect(usePremium.getState().isPremium).toBe(true);
 
     usePremium.getState().setDebugPremiumEnabled(false);
-    expect(usePremium.getState().isPremium).toBe(true);
-    expect(usePremium.getState().activePlan).toBe("lifetime");
+    expect(usePremium.getState().isPremium).toBe(false);
+    expect(usePremium.getState().activePlan).toBeNull();
   });
 
   test("setDebugPremiumEnabled does not disable paid entitlement", async () => {
@@ -98,23 +103,40 @@ describe("premiumStore debug toggle", () => {
     expect(usePremium.getState().isPremium).toBe(true);
   });
 
-  test("hydrate keeps free all-access without calling billing", async () => {
+  test("hydrate reconciles premium with the billing gateway", async () => {
     const { usePremium, premiumGatewayMock } = setup();
 
     await usePremium.getState().hydrate();
 
-    expect(premiumGatewayMock.configure).not.toHaveBeenCalled();
-    expect(premiumGatewayMock.refresh).not.toHaveBeenCalled();
+    expect(premiumGatewayMock.configure).toHaveBeenCalledTimes(1);
+    expect(premiumGatewayMock.refresh).toHaveBeenCalledTimes(1);
     expect(usePremium.getState().isPremium).toBe(true);
-    expect(usePremium.getState().activePlan).toBe("lifetime");
+    expect(usePremium.getState().activePlan).toBe("annual");
   });
 
-  test("startTrial is a no-op in free all-access mode", async () => {
+  test("startTrial delegates to the billing gateway", async () => {
     const { usePremium, premiumGatewayMock } = setup();
 
     await expect(usePremium.getState().startTrial("annual")).resolves.toBeNull();
 
-    expect(premiumGatewayMock.startTrial).not.toHaveBeenCalled();
+    expect(premiumGatewayMock.startTrial).toHaveBeenCalledWith("annual");
+    expect(usePremium.getState().isPremium).toBe(false);
+  });
+
+  test("a successful trial unlocks premium immediately", async () => {
+    const { usePremium, premiumGatewayMock } = setup();
+    const trial = {
+      planId: "annual" as const,
+      expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
+      kind: "trial" as const
+    };
+    premiumGatewayMock.startTrial.mockResolvedValueOnce(trial);
+
+    await expect(usePremium.getState().startTrial("annual")).resolves.toEqual(
+      trial
+    );
+
     expect(usePremium.getState().isPremium).toBe(true);
+    expect(usePremium.getState().activePlan).toBe("annual");
   });
 });

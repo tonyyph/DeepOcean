@@ -1,12 +1,13 @@
 import { StorageKeys, storage } from "@/core/storage/mmkv";
 import { publishWidgetSnapshot } from "@/core/widget/WidgetSnapshotBridge";
 import { container } from "@/data/container";
+import type { DiveSession } from "@/domain/entities";
 import { ZONE_TABLE } from "@/features/ocean/zones";
 import { useDiveSession, usePremium, useSettings } from "@/stores";
 import { getWidgetFocusMetrics } from "./metrics";
 import { getWidgetPrimaryAction } from "./policy";
+import { getWidgetDiveSyncSignature } from "./snapshotSyncPolicy";
 import type { WidgetSnapshot } from "./types";
-import type { DiveSession } from "@/domain/entities";
 
 let writeInFlight: Promise<void> | null = null;
 let writeQueued = false;
@@ -108,7 +109,14 @@ export function installWidgetSnapshotSync(): () => void {
     }, 200);
   };
   sync();
-  const unsubscribeDive = useDiveSession.subscribe(sync);
+  const unsubscribeDive = useDiveSession.subscribe(
+    (state) =>
+      getWidgetDiveSyncSignature(
+        state.session,
+        state._pausedAccumulatedMs
+      ),
+    sync
+  );
   const unsubscribePremium = usePremium.subscribe(sync);
   const unsubscribeSettings = useSettings.subscribe(sync);
   return () => {

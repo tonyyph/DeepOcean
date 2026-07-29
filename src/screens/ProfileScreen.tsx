@@ -7,6 +7,7 @@ import {
   LanguagePickerSheet,
   LevelUpModal,
   OptionPill,
+  PaywallSheet,
   PressableCard,
   ReminderTimePickerSheet,
   ScreenSafeAreaView,
@@ -19,7 +20,8 @@ import {
   UnderwaterCanvas,
   useTheme,
   useThemedStyles,
-  ZoneBackground
+  ZoneBackground,
+  type ThemeId
 } from "@/design-system";
 import {
   checkNewAchievements,
@@ -33,6 +35,7 @@ import { useDiveReminders } from "@/features/notifications";
 import {
   useAchievements,
   usePersonalization,
+  usePremium,
   useSettings,
   useThemeStore
 } from "@/stores";
@@ -83,6 +86,7 @@ export default function ProfileScreen() {
   const preferredSessionMinutes = useSettings((s) => s.preferredSessionMinutes);
   const updateSettings = useSettings((s) => s.update);
   const themeId = useThemeStore((s) => s.themeId);
+  const isPremium = usePremium((s) => s.isPremium);
   const resetOnboarding = usePersonalization((s) => s.resetOnboarding);
   const alreadyUnlocked = useAchievements((s) => s.unlockedTitleAchievements);
   const persistTitleAchievements = useAchievements(
@@ -91,6 +95,8 @@ export default function ProfileScreen() {
   const reminders = useDiveReminders();
   const [langOpen, setLangOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
+  const [paywallOpen, setPaywallOpen] = useState(false);
+  const [intentTheme, setIntentTheme] = useState<ThemeId | undefined>();
   const [reminderTimeOpen, setReminderTimeOpen] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
   const [draftName, setDraftName] = useState("");
@@ -294,6 +300,30 @@ export default function ProfileScreen() {
           </GlassCard>
           </EntranceView>
           <EntranceView index={2}>
+          <GlassCard radius={t.radii.md} padding={t.spacing[5]} glow>
+            <SectionLabel>{tr.profile.premium}</SectionLabel>
+            <SettingRow
+              type="nav"
+              title={tr.profile.premium}
+              subtitle={
+                isPremium
+                  ? tr.profile.premiumActive
+                  : tr.profile.premiumDesc
+              }
+              value={isPremium ? tr.profile.premiumActiveBadge : undefined}
+              icon={
+                <Ionicons
+                  name="diamond-outline"
+                  size={22}
+                  color={t.colors.premium}
+                />
+              }
+              divider={false}
+              onPress={() => setPaywallOpen(true)}
+            />
+          </GlassCard>
+          </EntranceView>
+          <EntranceView index={3}>
           <GlassCard radius={t.radii.md} padding={t.spacing[5]}>
             <SectionLabel>{tr.profile.appearance}</SectionLabel>
             <SettingRow
@@ -465,6 +495,19 @@ export default function ProfileScreen() {
       <ThemePickerSheet
         visible={themeOpen}
         onDismiss={() => setThemeOpen(false)}
+        onRequestPaywall={(theme) => {
+          setThemeOpen(false);
+          setIntentTheme(theme);
+          setPaywallOpen(true);
+        }}
+      />
+      <PaywallSheet
+        visible={paywallOpen}
+        onDismiss={() => {
+          setPaywallOpen(false);
+          setIntentTheme(undefined);
+        }}
+        intentTheme={intentTheme}
       />
       <LanguagePickerSheet
         visible={langOpen}

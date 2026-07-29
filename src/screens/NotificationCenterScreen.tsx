@@ -7,7 +7,6 @@ import {
   GlowText,
   PressableCard,
   ScreenSafeAreaView,
-  ScreenScrollView,
   Skeleton,
   UnderwaterCanvas,
   useTheme,
@@ -23,8 +22,15 @@ import { useExternalActionNavigation } from "@/features/widget";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+  type ListRenderItemInfo
+} from "react-native";
 import { Pressable } from "react-native-gesture-handler";
 
 type FilterMode = "all" | "unread";
@@ -68,13 +74,6 @@ export default function NotificationCenterScreen() {
     [markRead, navigateToDeepLink]
   );
 
-  const contentContainerStyle = useMemo(
-    () => [
-      styles.listContent,
-      messages.length === 0 && !isLoading ? styles.emptyListContent : null
-    ],
-    [styles, messages.length, isLoading]
-  );
   const filteredMessages = useMemo(
     () =>
       filter === "unread"
@@ -82,8 +81,28 @@ export default function NotificationCenterScreen() {
         : messages,
     [filter, messages]
   );
+  const contentContainerStyle = useMemo(
+    () => [
+      styles.listContent,
+      filteredMessages.length === 0 && !isLoading
+        ? styles.emptyListContent
+        : null
+    ],
+    [filteredMessages.length, isLoading, styles]
+  );
   const latestMessage = messages[0] ?? null;
   const hasMessages = messages.length > 0;
+  const renderMessage = useCallback(
+    ({ item, index }: ListRenderItemInfo<NotificationMessage>) => (
+      <NotificationRow
+        message={item}
+        index={index}
+        onPress={openMessage}
+        tr={tr}
+      />
+    ),
+    [openMessage, tr]
+  );
 
   return (
     <ZoneBackground zone="midnight">
@@ -105,8 +124,15 @@ export default function NotificationCenterScreen() {
             <View style={styles.backBtnNoColor} />
           </View>
         </EntranceView>
-        <ScreenScrollView
-          bottomInset={t.spacing[10]}
+        <FlatList
+          data={filteredMessages}
+          keyExtractor={keyExtractor}
+          renderItem={renderMessage}
+          initialNumToRender={8}
+          maxToRenderPerBatch={8}
+          windowSize={7}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={contentContainerStyle}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -114,155 +140,141 @@ export default function NotificationCenterScreen() {
               tintColor={t.colors.accent}
             />
           }
-        >
-          <EntranceView index={1}>
-            <GlassCard radius={t.radii.lg} padding={0} glow>
-              <View style={styles.heroShell}>
-                <LinearGradient
-                  pointerEvents="none"
-                  colors={[t.colors.panelTint, "transparent"]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={StyleSheet.absoluteFill}
-                />
-                <View style={styles.heroTop}>
-                  <View style={styles.heroIcon}>
-                    <Ionicons
-                      name="notifications"
-                      size={22}
-                      color={t.colors.accent}
+          ListHeaderComponent={
+            <View style={styles.listHeader}>
+              <EntranceView index={1}>
+                <GlassCard radius={t.radii.lg} padding={0} glow>
+                  <View style={styles.heroShell}>
+                    <LinearGradient
+                      pointerEvents="none"
+                      colors={[t.colors.panelTint, "transparent"]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={StyleSheet.absoluteFill}
                     />
+                    <View style={styles.heroTop}>
+                      <View style={styles.heroIcon}>
+                        <Ionicons
+                          name="notifications"
+                          size={22}
+                          color={t.colors.accent}
+                        />
+                      </View>
+                      <View style={styles.heroCopy}>
+                        <Text style={styles.heroEyebrow}>
+                          {tr.notifications.center.signalLog}
+                        </Text>
+                        <Text style={styles.heroTitle}>
+                          {unreadCount > 0
+                            ? tr.notifications.center.unreadSummary(unreadCount)
+                            : tr.notifications.center.allReviewed}
+                        </Text>
+                        <Text style={styles.heroSubtitle} numberOfLines={2}>
+                          {latestMessage
+                            ? latestMessage.title
+                            : tr.notifications.center.fallbackLatest}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.heroStats}>
+                      <MetricPill
+                        label={tr.notifications.center.total}
+                        value={messages.length}
+                      />
+                      <MetricPill
+                        label={tr.notifications.center.unread}
+                        value={unreadCount}
+                      />
+                      <MetricPill
+                        label={tr.notifications.center.latest}
+                        value={
+                          latestMessage
+                            ? formatRelativeTime(
+                                latestMessage.createdAt,
+                                tr.notifications.center
+                              )
+                            : "--"
+                        }
+                      />
+                    </View>
                   </View>
-                  <View style={styles.heroCopy}>
-                    <Text style={styles.heroEyebrow}>
-                      {tr.notifications.center.signalLog}
-                    </Text>
-                    <Text style={styles.heroTitle}>
-                      {unreadCount > 0
-                        ? tr.notifications.center.unreadSummary(unreadCount)
-                        : tr.notifications.center.allReviewed}
-                    </Text>
-                    <Text style={styles.heroSubtitle} numberOfLines={2}>
-                      {latestMessage
-                        ? latestMessage.title
-                        : tr.notifications.center.fallbackLatest}
-                    </Text>
-                  </View>
-                </View>
-                <View style={styles.heroStats}>
-                  <MetricPill
-                    label={tr.notifications.center.total}
-                    value={messages.length}
-                  />
-                  <MetricPill
-                    label={tr.notifications.center.unread}
-                    value={unreadCount}
-                  />
-                  <MetricPill
-                    label={tr.notifications.center.latest}
-                    value={
-                      latestMessage
-                        ? formatRelativeTime(
-                            latestMessage.createdAt,
-                            tr.notifications.center
-                          )
-                        : "--"
-                    }
-                  />
-                </View>
-              </View>
-            </GlassCard>
-          </EntranceView>
+                </GlassCard>
+              </EntranceView>
 
-          {hasMessages ? (
-            <EntranceView index={2}>
-              <View style={styles.controlsRow}>
-                <View style={styles.segment}>
-                  <FilterChip
-                    label={tr.notifications.center.all}
-                    active={filter === "all"}
-                    onPress={() => setFilter("all")}
-                  />
-                  <FilterChip
-                    label={tr.notifications.center.unread}
-                    active={filter === "unread"}
-                    onPress={() => setFilter("unread")}
-                  />
-                </View>
-                {unreadCount > 0 ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={markAllRead}
-                    style={({ pressed }) => [
-                      styles.markReadIcon,
-                      pressed && styles.pressed
-                    ]}
-                  >
-                    <Ionicons
-                      name="checkmark-done"
-                      size={18}
-                      color={t.colors.accent}
+              {hasMessages ? (
+                <EntranceView index={2}>
+                  <View style={styles.controlsRow}>
+                    <View style={styles.segment}>
+                      <FilterChip
+                        label={tr.notifications.center.all}
+                        active={filter === "all"}
+                        onPress={() => setFilter("all")}
+                      />
+                      <FilterChip
+                        label={tr.notifications.center.unread}
+                        active={filter === "unread"}
+                        onPress={() => setFilter("unread")}
+                      />
+                    </View>
+                    {unreadCount > 0 ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={markAllRead}
+                        style={({ pressed }) => [
+                          styles.markReadIcon,
+                          pressed && styles.pressed
+                        ]}
+                      >
+                        <Ionicons
+                          name="checkmark-done"
+                          size={18}
+                          color={t.colors.accent}
+                        />
+                      </Pressable>
+                    ) : null}
+                  </View>
+                </EntranceView>
+              ) : null}
+
+              {isLoading && messages.length === 0 ? (
+                <EntranceView index={3}>
+                  <LoadingState />
+                </EntranceView>
+              ) : null}
+
+              {error ? (
+                <EntranceView index={3}>
+                  <GlassCard radius={t.radii.md}>
+                    <View style={styles.stateRow}>
+                      <Ionicons
+                        name="alert-circle"
+                        size={20}
+                        color={t.colors.danger}
+                      />
+                      <Text style={styles.errorText}>
+                        {tr.notifications.center.loadError}
+                      </Text>
+                    </View>
+                    <ActionButton
+                      label={tr.notifications.center.retry}
+                      icon="refresh"
+                      tone="secondary"
+                      size="sm"
+                      onPress={hydrate}
+                      containerStyle={styles.retryButton}
                     />
-                  </Pressable>
-                ) : null}
-              </View>
-            </EntranceView>
-          ) : null}
-
-          {isLoading && messages.length === 0 ? (
-            <EntranceView index={3}>
-              <LoadingState />
-            </EntranceView>
-          ) : null}
-
-          {error ? (
-            <EntranceView index={3}>
-              <GlassCard radius={t.radii.md}>
-                <View style={styles.stateRow}>
-                  <Ionicons
-                    name="alert-circle"
-                    size={20}
-                    color={t.colors.danger}
-                  />
-                  <Text style={styles.errorText}>
-                    {tr.notifications.center.loadError}
-                  </Text>
-                </View>
-                <ActionButton
-                  label={tr.notifications.center.retry}
-                  icon="refresh"
-                  tone="secondary"
-                  size="sm"
-                  onPress={hydrate}
-                  containerStyle={styles.retryButton}
-                />
-              </GlassCard>
-            </EntranceView>
-          ) : null}
-
-          {filteredMessages.length > 0 ? (
-            <FlatList
-              data={filteredMessages}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item, index }) => (
-                <NotificationRow
-                  message={item}
-                  index={index}
-                  onPress={openMessage}
-                  tr={tr}
-                />
-              )}
-              scrollEnabled={false}
-              contentContainerStyle={contentContainerStyle}
-            />
-          ) : null}
-        </ScreenScrollView>
+                  </GlassCard>
+                </EntranceView>
+              ) : null}
+            </View>
+          }
+        />
       </ScreenSafeAreaView>
     </ZoneBackground>
   );
 }
 
-function NotificationRow({
+const NotificationRow = React.memo(function NotificationRow({
   message,
   index,
   onPress,
@@ -278,13 +290,14 @@ function NotificationRow({
   const unread = message.readAt == null;
   const iconName = iconForMessage(message);
   const color = colorForMessage(message, t);
+  const handlePress = useCallback(() => onPress(message), [message, onPress]);
 
   return (
     <EntranceView index={Math.min(index, 8)} delayMs={28} distance={10}>
       <PressableCard
         radius={t.radii.md}
         padding={0}
-        onPress={() => onPress(message)}
+        onPress={handlePress}
         containerStyle={styles.rowCard}
         glow={unread}
       >
@@ -335,7 +348,9 @@ function NotificationRow({
       </PressableCard>
     </EntranceView>
   );
-}
+});
+
+const keyExtractor = (item: NotificationMessage) => item.id;
 
 function MetricPill({
   label,
@@ -579,7 +594,14 @@ const makeStyles = (t: AppTheme) =>
       transform: [{ scale: 0.98 }]
     },
     listContent: {
-      gap: t.spacing[3]
+      flexGrow: 1,
+      paddingTop: t.spacing[5],
+      paddingHorizontal: t.spacing[5],
+      paddingBottom: t.spacing[10]
+    },
+    listHeader: {
+      gap: t.spacing[4],
+      marginBottom: t.spacing[4]
     },
     emptyListContent: {
       flexGrow: 1

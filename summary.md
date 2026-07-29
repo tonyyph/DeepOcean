@@ -1,6 +1,6 @@
 # Deep Ocean Agent Handoff
 
-Last refreshed: 2026-06-20
+Last refreshed: 2026-07-29
 
 ## Current State
 
@@ -15,6 +15,46 @@ Recent work covers these areas:
 3. Multi-concept native widgets and their project archive footprint.
 4. Widget/Live Activity deep links and cold-start session reconciliation.
 5. A production-ready marketing landing page in `webapp/`.
+
+## 2026-07-29 Performance And Cleanup Pass
+
+Implemented:
+
+- `installWidgetSnapshotSync()` now subscribes to a compact dive signature
+  instead of every one-second store update. Widget snapshots rebuild when the
+  active minute, session state, zone, session identity, target, or
+  pause-adjusted timing changes.
+- Active-dive MMKV snapshots are persisted on minute-boundary discovery rolls
+  instead of every UI timer tick. Start, restore, pause, resume, notification
+  id changes, target completion, cancel, and surface still persist or clear
+  immediately. Restore remains wall-clock based and discoveries remain
+  deterministic.
+- Notification Center now uses one virtualized `FlatList`; the former
+  non-scrolling `FlatList` nested inside `ScreenScrollView` rendered every
+  notification eagerly.
+- Notification rows are memoized and use stable render/key callbacks so marking
+  one message read does not force unchanged rows through a full render.
+- `check:audio-assets` now validates the current foreground-only audio policy
+  and the configured `completion.wav` asset instead of the removed
+  `luffy.wav`/background-audio setup. The background notification documentation
+  now matches the App Store-safe config.
+
+Regression coverage:
+
+```sh
+yarn test src/features/widget/snapshotSyncPolicy.test.ts --runInBand
+```
+
+Verification on 2026-07-29:
+
+- `yarn lint`: passed.
+- `yarn test --runInBand`: 15 suites, 81 tests passed.
+- `yarn check:widget-native`: passed.
+- `yarn check:audio-assets`: passed.
+- `git diff --check`: passed.
+- Strict-unused TypeScript still reports the pre-existing unused `insets` local
+  in the user-modified `ThemePickerSheet.tsx`; the normal strict typecheck in
+  `yarn lint` passes.
 
 ## Marketing Landing Page
 

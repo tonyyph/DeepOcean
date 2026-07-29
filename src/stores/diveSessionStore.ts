@@ -675,7 +675,12 @@ export const useDiveSession = create<State & Actions>()(
         return;
       }
       set({ session: updated, _lastRollMinute: advanced.lastRollMinute });
-      persistActiveDive(get());
+      // Wall-clock restoration recomputes elapsed time, depth, and deterministic
+      // discoveries. Persist once per rolled minute instead of synchronously
+      // serializing and crossing the MMKV bridge on every one-second UI tick.
+      if (advanced.lastRollMinute !== state._lastRollMinute) {
+        persistActiveDive(get());
+      }
       void DeepOceanLiveActivity.sync(updated, state._pausedAccumulatedMs);
     }
   }))

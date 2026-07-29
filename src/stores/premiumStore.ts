@@ -15,16 +15,13 @@ import { create, StoreApi, UseBoundStore } from "zustand";
 
 /**
  * Premium store — reactive cache over the entitlement gateway (RevenueCat via
- * `container.premium`). The gateway is the source of truth for real billing;
- * free all-access mode forces the effective premium state locally.
+ * `container.premium`). The gateway is the source of truth for real billing.
  *
  * Free themes never appear in `unlockedThemes` — they are free for all.
  * `unlockedThemes` tracks ONLY individually-purchased premium themes.
  */
 
 const VALID_THEME_IDS = new Set<string>(THEME_IDS);
-// Product mode: the full app is available without a paid entitlement.
-const FREE_ALL_ACCESS_ENABLED = true;
 const LEGACY_THEME_IDS: Record<string, ThemeId> = {
   deep: "prismWater",
   reef: "prismNature",
@@ -67,7 +64,7 @@ type PremiumState = {
   activePlan: PlanId | null;
   /** Dev-only local override for fast premium UI testing. */
   debugPremiumEnabled: boolean;
-  /** True when billing is usable or the build is running in all-access mode. */
+  /** True when billing is usable in the current build. */
   isConfigured: boolean;
   /** Tracks in-flight purchase/restore calls for the paywall UI. */
   status: PurchaseStatus;
@@ -95,19 +92,27 @@ type PremiumState = {
 
 function applySnapshot(
   snapshot: EntitlementSnapshot,
-  debugPremiumEnabled: boolean
+  debugPremiumEnabled: boolean,
+  trialState: TrialState | null = null
 ): Pick<
   PremiumState,
   "entitlementPremium" | "isPremium" | "unlockedThemes" | "activePlan"
 > {
-  const isPremium =
-    FREE_ALL_ACCESS_ENABLED || snapshot.isPremium || debugPremiumEnabled;
+  const trialActive = trialState != null && trialState.expiresAt > Date.now();
+  const isPremium = snapshot.isPremium || debugPremiumEnabled || trialActive;
+  const activePlan = snapshot.isPremium
+    ? snapshot.activePlan ?? "lifetime"
+    : trialActive
+      ? trialState.planId
+      : debugPremiumEnabled
+        ? snapshot.activePlan ?? "lifetime"
+        : null;
 
   return {
     entitlementPremium: snapshot.isPremium,
     isPremium,
     unlockedThemes: narrowThemes(snapshot.unlockedThemes),
-    activePlan: isPremium ? snapshot.activePlan ?? "lifetime" : null
+    activePlan
   };
 }
 
@@ -116,22 +121,15 @@ export const usePremium: UseBoundStore<StoreApi<PremiumState>> =
     async function runPurchase(
       op: () => Promise<EntitlementSnapshot>
     ): Promise<boolean> {
-      if (FREE_ALL_ACCESS_ENABLED) {
-        set({
-          ...applySnapshot(
-            container.premium.cached(),
-            get().debugPremiumEnabled
-          ),
-          status: "idle"
-        });
-        return true;
-      }
-
       set({ status: "loading" });
       try {
         const snapshot = await op();
         set({
-          ...applySnapshot(snapshot, get().debugPremiumEnabled),
+          ...applySnapshot(
+            snapshot,
+            get().debugPremiumEnabled,
+            get().trialState
+          ),
           status: "idle"
         });
         return true;
@@ -145,31 +143,32 @@ export const usePremium: UseBoundStore<StoreApi<PremiumState>> =
       }
     }
 
+    const initialTrialState = container.premium.activeTrial();
+
     return {
-      ...applySnapshot(container.premium.cached(), false),
+      ...applySnapshot(container.premium.cached(), false, initialTrialState),
       debugPremiumEnabled: false,
-      isConfigured: FREE_ALL_ACCESS_ENABLED || container.premium.isConfigured,
+      isConfigured: container.premium.isConfigured,
       status: "idle",
-      trialState: container.premium.activeTrial(),
+      trialState: initialTrialState,
 
       hydrate: async () => {
         // Reflect the offline cache immediately, then reconcile with the store.
+        const trialState = container.premium.activeTrial();
         set({
           ...applySnapshot(
             container.premium.cached(),
-            get().debugPremiumEnabled
+            get().debugPremiumEnabled,
+            trialState
           ),
-          trialState: container.premium.activeTrial()
+          trialState
         });
-        if (FREE_ALL_ACCESS_ENABLED) {
-          return;
-        }
         try {
           await container.premium.configure();
           const fresh = await container.premium.refresh();
           set({
-            ...applySnapshot(fresh, get().debugPremiumEnabled),
-            trialState: container.premium.activeTrial()
+            ...applySnapshot(fresh, get().debugPremiumEnabled, trialState),
+            trialState
           });
         } catch {
           // Offline / not configured — keep the cached snapshot.
@@ -187,16 +186,18 @@ export const usePremium: UseBoundStore<StoreApi<PremiumState>> =
       restore: () => runPurchase(() => container.premium.restore()),
 
       startTrial: async (planId) => {
-        if (FREE_ALL_ACCESS_ENABLED) {
-          const trialState = container.premium.activeTrial();
-          set({ trialState, status: "idle" });
-          return trialState;
-        }
-
         set({ status: "loading" });
         try {
           const state = await container.premium.startTrial(planId);
-          set({ trialState: state, status: "idle" });
+          set({
+            ...applySnapshot(
+              container.premium.cached(),
+              get().debugPremiumEnabled,
+              state
+            ),
+            trialState: state,
+            status: "idle"
+          });
           return state;
         } catch (error) {
           if (error instanceof PurchaseCancelledError) {
@@ -213,8 +214,14 @@ export const usePremium: UseBoundStore<StoreApi<PremiumState>> =
         try {
           const result = await container.premium.validatePromoCode(code);
           if (result.valid) {
+            const trialState = container.premium.activeTrial();
             set({
-              trialState: container.premium.activeTrial(),
+              ...applySnapshot(
+                container.premium.cached(),
+                get().debugPremiumEnabled,
+                trialState
+              ),
+              trialState,
               status: "idle"
             });
           } else {
@@ -228,15 +235,19 @@ export const usePremium: UseBoundStore<StoreApi<PremiumState>> =
       },
 
       setDebugPremiumEnabled: (enabled) => {
-        set((state) => ({
-          debugPremiumEnabled: enabled,
-          isPremium:
-            FREE_ALL_ACCESS_ENABLED || state.entitlementPremium || enabled,
-          activePlan:
-            FREE_ALL_ACCESS_ENABLED || state.entitlementPremium || enabled
-              ? state.activePlan ?? "lifetime"
+        set((state) => {
+          const trialActive =
+            state.trialState != null &&
+            state.trialState.expiresAt > Date.now();
+          const isPremium = state.entitlementPremium || enabled || trialActive;
+          return {
+            debugPremiumEnabled: enabled,
+            isPremium,
+            activePlan: isPremium
+              ? state.activePlan ?? state.trialState?.planId ?? "lifetime"
               : null
-        }));
+          };
+        });
       }
     };
   });

@@ -17,17 +17,26 @@ reached.
   immediately; if the user returns much later, the already-delivered background
   notification is treated as the completion alert.
 
-## Custom Completion Sound
+## Completion Sound
 
-The app currently ships `assets/audio/luffy.wav` as the default completion
-sound. To replace it later:
+The app currently ships `assets/audio/completion.wav` as the default completion
+sound for both the in-app completion cue and scheduled notifications. Audio
+playback remains foreground-only on iOS; the app intentionally does not declare
+the `audio` background mode.
 
-- Add the audio file to the native notification sound bundle through the
-  `expo-notifications` config plugin / EAS build setup.
-- Set `EXPO_PUBLIC_DIVE_COMPLETE_SOUND` to the bundled file name, for example
-  `dive_complete.wav`.
-- Alternatively set `expo.extra.diveNotifications.completionSound` to the same
-  file name.
+To replace the cue later:
+
+- Add the file under `assets/audio/`.
+- Add the same path to the `expo-notifications` config plugin in `app.json`.
+- Set `expo.extra.diveNotifications.completionSound` to the file name.
+- Update the static completion cue import in `useDiveAudio`.
+- Run `yarn check:audio-assets`.
+
+`EXPO_PUBLIC_DIVE_COMPLETE_SOUND` may select another notification sound at
+runtime, but that file must already be bundled by `app.json`; environment
+configuration alone cannot add a native sound asset. For example, using
+`dive_complete.wav` requires bundling that file first and then setting the
+environment variable to `dive_complete.wav`.
 
 On Android 8+, the sound is attached to a dedicated notification channel whose
 id includes the sound name. If the sound changes during development, reinstall
