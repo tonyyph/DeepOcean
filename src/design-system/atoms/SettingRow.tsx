@@ -28,7 +28,7 @@ type Props = {
   title: string;
   subtitle?: string;
   icon?: React.ReactNode;
-  /** Trailing badge (e.g. PremiumBadge). */
+  /** Optional trailing status label. */
   badge?: React.ReactNode;
   divider?: boolean;
 } & Variant;

@@ -24,7 +24,7 @@ type Props = {
 };
 
 /**
- * MoodMapChart — horizontal bar chart for the Pro insights mood map.
+ * MoodMapChart — horizontal bar chart for the deep-insights mood map.
  * Bars animate in from left on mount/data change.
  */
 export const MoodMapChart = React.memo(function MoodMapChart({ data }: Props) {

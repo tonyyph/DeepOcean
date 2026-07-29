@@ -92,8 +92,7 @@ export const en = {
           "Dive 45 minutes",
           "Recover for 5 minutes"
         ],
-        estimatedTime: "45 min per round",
-        isPremium: true
+        estimatedTime: "45 min per round"
       },
       recovery: {
         id: "recovery" as const,
@@ -162,11 +161,6 @@ export const en = {
     themePickerTitle: "Choose a theme",
     themePickerSub:
       "Each theme reshapes the entire app — palette, typography, ambient field.",
-    themePickerPremiumActive:
-      "Choose the atmosphere that best supports tonight's focus.",
-    themeLockedCount: (count: number) =>
-      `${count} theme${count === 1 ? "" : "s"} available`,
-    proOnly: "",
     themeFont: "Font",
     themeParticles: "Particles",
     themeColorIdentity: "Color identity",
@@ -180,19 +174,6 @@ export const en = {
     themeCombinationDescription: (names: string) =>
       `Combine with matching elements to form: ${names}.`,
     applyTheme: "Apply theme",
-    premium: "DeepOcean",
-    premiumDesc: "Themes, deep insights, and full field journals",
-    premiumActive: "All focus tools are available.",
-    premiumActiveBadge: "READY",
-    premiumSignalPlan: "PLAN",
-    premiumSignalPlanValue: "Personal workflow live",
-    premiumSignalInsight: "INSIGHT",
-    premiumSignalInsightValue: "Weekly pattern ready",
-    premiumSignalTheme: "THEME",
-    premiumSignalThemeValue: "Visuals ready",
-    premiumPreviewPlan: "Preview: AI focus plans adapt to your chosen goals.",
-    premiumPreviewInsight:
-      "Preview: streak, completion, and mood patterns adapt over time.",
     changeGoals: "Change goals & workflow",
     changeGoalsDesc: "Rebuild your personal dive plan",
     confirm: "Confirm",
@@ -212,9 +193,6 @@ export const en = {
     showDiscoveries: "Discovery alerts",
     showDiscoveriesDesc: "Show pop-ups when you encounter something",
     notifications: "NOTIFICATIONS",
-    devEnablePremium: "Enable all access",
-    devEnablePremiumDesc: "Local test toggle for feature gates",
-    developer: "DEVELOPER",
     about: "ABOUT",
     legal: "LEGAL",
     appVersion: "Version",
@@ -442,77 +420,6 @@ export const en = {
     completeTitle: "DIVE COMPLETE",
     completeMsg: "Your focus session is complete. Take a breath and surface.",
     completeCta: "Surface"
-  },
-  paywall: {
-    title: "DeepOcean Access",
-    subtitle:
-      "Themes, deeper AI insights, and full expedition journals are included in this build.",
-    compareTitle: "Included tools",
-    compareFree: "Standard",
-    comparePro: "Included",
-    compareThemesLabel: "Theme access",
-    compareThemesFree: "1 theme",
-    compareThemesPro: "All themes",
-    compareJournalLabel: "Expedition journal",
-    compareJournalFree: "Teaser only",
-    compareJournalPro: "Full entries",
-    compareAiLabel: "AI guidance",
-    compareAiFree: "Basic",
-    compareAiPro: "Deep insights",
-    unlockingTheme: (name: string) => `Unlocking "${name}"`,
-    unlockingThemeHint:
-      "This theme is available. Apply it from the theme picker.",
-    benefits: [
-      {
-        icon: "water",
-        title: "Core Dive Tools",
-        body: "Timer, XP, streaks, and expedition history stay open for every diver."
-      },
-      {
-        icon: "diamond",
-        title: "All Themes",
-        body: "Unique app-wide visual identities with custom palettes, typography, particles, and depth fog."
-      },
-      {
-        icon: "sparkles",
-        title: "AI Deep Insights",
-        body: "Mood-aware patterns, focus plans, and breathing rituals that adapt to your dive rhythm."
-      },
-      {
-        icon: "telescope",
-        title: "Full Field Journal",
-        body: "Read the folklore, theories, and sealed notes behind every creature and artifact you discover."
-      }
-    ] as const,
-    planLifetime: "LIFETIME",
-    planAnnual: "1 YEAR",
-    planMonthly: "MONTHLY",
-    planLifetimeSub: "one-time",
-    planMonthlySub: "/ month",
-    lifetimeCta: "LIFETIME — UNLOCK EVERYTHING",
-    lifetimePrice: "$44.99",
-    annualCta: "1 YEAR — BEST VALUE",
-    annualPrice: "$23.99 / year",
-    annualPricePerMonth: "$1.99 / month",
-    annualSaving: "Save 50%",
-    monthlyCta: "MONTHLY",
-    monthlyPrice: "$3.99 / month",
-    trialBadge: "7-DAY FREE TRIAL",
-    trialDescription:
-      "Try everything free for 7 days. Cancel anytime before renewal.",
-    trialCta: "START FREE TRIAL",
-    promoPlaceholder: "Experience code",
-    promoApply: "APPLY",
-    promoInvalid: "Invalid code",
-    promoExpired: "Code has expired",
-    promoSuccess: (days: number) =>
-      `Active · ${days} day${days === 1 ? "" : "s"} left`,
-    restore: "RESTORE PURCHASES",
-    unavailable: "Purchases are unavailable on this build.",
-    errorTitle: "Purchase failed",
-    errorBody: "Something went wrong. No charge was made — please try again.",
-    disclaimer:
-      "Billing is handled by the App Store / Google Play. Subscriptions renew automatically. Cancel anytime."
   },
   achievement: {
     zoneUnlocked: "ZONE UNLOCKED",

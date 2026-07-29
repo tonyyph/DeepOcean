@@ -123,7 +123,7 @@ function contrastOn(t: AppTheme): string {
 }
 
 /**
- * Notch-bubble Pro tab bar.
+ * Notch-bubble ocean tab bar.
  *
  * The active tab's icon floats in a gradient circle that protrudes above
  * the bar. The bar's top edge has a smooth concave cutout (notch) beneath
@@ -135,7 +135,7 @@ function contrastOn(t: AppTheme): string {
  *  3. Flat Pressable slots row (inactive icons only)
  *  4. Animated bubble — active tab icon, slides on tab change
  */
-export function ProTabBar(props: BottomTabBarProps) {
+export function OceanTabBar(props: BottomTabBarProps) {
   const { state, descriptors, navigation } = props;
   const t = useTheme();
   const insets = useSafeAreaInsets();

@@ -9,7 +9,6 @@ import { NotificationRepository } from "./repositories/NotificationRepository";
 import { MoodRepository } from "./repositories/MoodRepository";
 import { AICompanionRepository } from "./repositories/AICompanionRepository";
 import { createAIProviders } from "./gateways/aiProviderFactory";
-import { PremiumRepository } from "./repositories/PremiumRepository";
 
 export const container = {
   sessions: new SessionRepository(),
@@ -17,8 +16,7 @@ export const container = {
   diver: new DiverRepository(),
   notifications: new NotificationRepository(),
   mood: new MoodRepository(),
-  ai: new AICompanionRepository(createAIProviders()),
-  premium: new PremiumRepository()
+  ai: new AICompanionRepository(createAIProviders())
 } as const;
 
 export type Container = typeof container;

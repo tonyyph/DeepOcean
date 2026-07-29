@@ -16,7 +16,6 @@ describe("recommendFallback", () => {
     });
 
     expect(itemIds(recommendation)).toEqual(["item.track_progress"]);
-    expect(recommendation.recommendedItems[0]?.isPremium).toBe(true);
   });
 
   test("deduplicates repeated selected goals before building items", () => {

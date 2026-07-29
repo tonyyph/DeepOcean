@@ -106,13 +106,6 @@
           }
         }
       },
-      "revenuecat": {
-        "iosKey": "",
-        "androidKey": "",
-        "premiumEntitlement": "premium",
-        "themeEntitlementPrefix": "theme_",
-        "lifetimePackageId": "lifetime"
-      },
       "diveNotifications": {
         "completionSound": "completion.wav"
       }

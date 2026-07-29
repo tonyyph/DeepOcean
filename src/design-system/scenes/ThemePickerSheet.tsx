@@ -1,12 +1,10 @@
 import { useTranslations } from "@/core/i18n";
-import { canUseTheme, usePremium, useThemeStore } from "@/stores";
-import { Ionicons } from "@expo/vector-icons";
+import { useThemeStore } from "@/stores";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { MotiView } from "moti";
 import { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "react-native-gesture-handler";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EntranceView } from "../animations";
 import { GlowText } from "../atoms/GlowText";
 import { PressableCard } from "../atoms/PressableCard";
@@ -23,7 +21,6 @@ const SWATCH_ITEM_WIDTH = 78;
 type Props = {
   visible: boolean;
   onDismiss: () => void;
-  onRequestPaywall: (themeId: ThemeId) => void;
 };
 
 /**
@@ -32,17 +29,13 @@ type Props = {
  */
 export function ThemePickerSheet({
   visible,
-  onDismiss,
-  onRequestPaywall
+  onDismiss
 }: Props) {
   const styles = useThemedStyles(makeStyles);
   const t = useTheme();
   const tr = useTranslations();
-  const insets = useSafeAreaInsets();
   const activeId = useThemeStore((s) => s.themeId);
   const setTheme = useThemeStore((s) => s.setTheme);
-  const isPremium = usePremium((s) => s.isPremium);
-  const unlocked = usePremium((s) => s.unlockedThemes);
 
   const [draftTheme, setDraftTheme] = useState<ThemeId | null>(null);
   const selected = draftTheme ?? activeId;
@@ -53,14 +46,8 @@ export function ThemePickerSheet({
   }, [onDismiss]);
 
   const handlePick = useCallback(
-    (id: ThemeId, premium: boolean) => {
-      if (!canUseTheme(id, premium, isPremium, unlocked)) {
-        onRequestPaywall(id);
-        return;
-      }
-      setDraftTheme(id);
-    },
-    [isPremium, onRequestPaywall, unlocked]
+    (id: ThemeId) => setDraftTheme(id),
+    []
   );
 
   const handleApply = useCallback(() => {
@@ -98,12 +85,6 @@ export function ThemePickerSheet({
           >
             {THEME_LIST.map((th, index) => {
               const isSelected = th.id === selected;
-              const locked = !canUseTheme(
-                th.id,
-                th.premium,
-                isPremium,
-                unlocked
-              );
               return (
                 <EntranceView
                   key={th.id}
@@ -112,17 +93,14 @@ export function ThemePickerSheet({
                   distance={8}
                 >
                   <Pressable
-                    onPress={() => handlePick(th.id, th.premium)}
+                    onPress={() => handlePick(th.id)}
                     style={[
                       styles.swatchItem,
-                      isSelected && styles.swatchItemSelected,
-                      locked && styles.swatchItemLocked
+                      isSelected && styles.swatchItemSelected
                     ]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelected }}
-                    accessibilityLabel={`${th.name}${
-                      locked ? `, ${tr.profile.proOnly}` : ""
-                    }`}
+                    accessibilityLabel={th.name}
                   >
                     <MotiView
                       from={{ scale: 0.96 }}
@@ -139,15 +117,6 @@ export function ThemePickerSheet({
                         size={SWATCH_SIZE}
                         active={isSelected}
                       />
-                      {locked && (
-                        <View style={styles.lockBadge}>
-                          <Ionicons
-                            name="lock-closed"
-                            size={11}
-                            color={t.colors.premium}
-                          />
-                        </View>
-                      )}
                     </MotiView>
                     <Text
                       numberOfLines={1}
@@ -348,27 +317,11 @@ const makeStyles = (t: AppTheme) =>
       borderColor: t.colors.panelEdge,
       backgroundColor: t.colors.panel
     },
-    swatchItemLocked: {
-      opacity: 0.72
-    },
     swatchMotion: {
       alignItems: "center",
       justifyContent: "center",
       minHeight: SWATCH_SIZE + 10,
       position: "relative"
-    },
-    lockBadge: {
-      position: "absolute",
-      right: -2,
-      bottom: 2,
-      width: 22,
-      height: 22,
-      borderRadius: 11,
-      alignItems: "center",
-      justifyContent: "center",
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: t.colors.borderStrong,
-      backgroundColor: t.colors.surfaceElevated
     },
     swatchLabel: {
       color: t.colors.textSecondary,

@@ -52,7 +52,7 @@ export type ThemeColors = {
   warning: string;
   glass: string;
   glassEdge: string;
-  /** Used for premium badge / paywall accent — usually amber/gold. */
+  /** Highlight accent used for rewards and celebratory states. */
   premium: string;
 };
 
@@ -104,7 +104,7 @@ export type ThemeParticles = {
   style: ParticleStyle;
   /** Element-specific ambience layered on top of the base particle style. */
   effect: ParticleEffect;
-  /** Premium themes can opt into non-deterministic reseeding on remount. */
+  /** Themes can opt into non-deterministic reseeding on remount. */
   randomize?: boolean;
   /** Spatial distribution for the ambient field. */
   scatter?: "even" | "clustered" | "bands";
@@ -138,7 +138,6 @@ export type AppTheme = {
     ingredients?: readonly [ThemeId, ThemeId];
     combinesWith?: readonly ThemeId[];
   };
-  premium: boolean;
   colors: ThemeColors;
   gradients: ThemeGradients;
   fonts: ThemeFonts;

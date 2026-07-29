@@ -16,8 +16,7 @@ const DEFAULT_PERSONALIZATION: OnboardingPersonalization = {
   selectedRecommendedItems: [],
   selectedWorkflow: null,
   lastActiveWorkflow: null,
-  lastAIRecommendation: null,
-  premiumPreference: "unknown"
+  lastAIRecommendation: null
 };
 
 const store = new TypedStore<OnboardingPersonalization>(
@@ -26,6 +25,10 @@ const store = new TypedStore<OnboardingPersonalization>(
 
 function hydratePersonalization(): OnboardingPersonalization {
   const persisted = store.get(DEFAULT_PERSONALIZATION);
+  const sanitizedPersisted = { ...persisted } as OnboardingPersonalization & {
+    premiumPreference?: unknown;
+  };
+  delete sanitizedPersisted.premiumPreference;
   const legacyComplete =
     storage.getBoolean(StorageKeys.onboardingComplete) ?? false;
   const onboardingCompleted = persisted.onboardingCompleted || legacyComplete;
@@ -34,11 +37,13 @@ function hydratePersonalization(): OnboardingPersonalization {
 
   return {
     ...DEFAULT_PERSONALIZATION,
-    ...persisted,
+    ...sanitizedPersisted,
     onboardingCompleted,
-    onboardingVersion: persisted.onboardingVersion || ONBOARDING_VERSION,
+    onboardingVersion:
+      sanitizedPersisted.onboardingVersion || ONBOARDING_VERSION,
     selectedWorkflow,
-    lastActiveWorkflow: persisted.lastActiveWorkflow ?? selectedWorkflow
+    lastActiveWorkflow:
+      sanitizedPersisted.lastActiveWorkflow ?? selectedWorkflow
   };
 }
 
@@ -53,9 +58,6 @@ type PersonalizationState = OnboardingPersonalization & {
   setSelectedRecommendedItems: (itemIds: string[]) => void;
   setWorkflow: (workflowId: RecommendedWorkflow["id"]) => void;
   setLastActiveWorkflow: (workflowId: RecommendedWorkflow["id"]) => void;
-  setPremiumPreference: (
-    premiumPreference: OnboardingPersonalization["premiumPreference"]
-  ) => void;
   completeOnboarding: () => void;
   resetOnboarding: () => void;
 };
@@ -103,13 +105,6 @@ export const usePersonalization: UseBoundStore<StoreApi<PersonalizationState>> =
         return next;
       }),
 
-    setPremiumPreference: (premiumPreference) =>
-      set((state) => {
-        const next = { ...state, premiumPreference };
-        persist(stripActions(next));
-        return next;
-      }),
-
     completeOnboarding: () =>
       set((state) => {
         const workflow =
@@ -142,7 +137,6 @@ export const usePersonalization: UseBoundStore<StoreApi<PersonalizationState>> =
           setSelectedRecommendedItems: get().setSelectedRecommendedItems,
           setWorkflow: get().setWorkflow,
           setLastActiveWorkflow: get().setLastActiveWorkflow,
-          setPremiumPreference: get().setPremiumPreference,
           completeOnboarding: get().completeOnboarding,
           resetOnboarding: get().resetOnboarding
         };
@@ -156,7 +150,6 @@ function stripActions(state: PersonalizationState): OnboardingPersonalization {
     setSelectedRecommendedItems: _setSelectedRecommendedItems,
     setWorkflow: _setWorkflow,
     setLastActiveWorkflow: _setLastActiveWorkflow,
-    setPremiumPreference: _setPremiumPreference,
     completeOnboarding: _completeOnboarding,
     resetOnboarding: _resetOnboarding,
     ...persisted

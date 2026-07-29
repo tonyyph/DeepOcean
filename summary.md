@@ -15,6 +15,45 @@ Recent work covers these areas:
 3. Multi-concept native widgets and their project archive footprint.
 4. Widget/Live Activity deep links and cold-start session reconciliation.
 5. A production-ready marketing landing page in `webapp/`.
+6. Removal of the mobile payment system and free access for every user.
+
+## 2026-07-29 Free Access And Payment Removal
+
+Implemented:
+
+- Removed `react-native-purchases`, RevenueCat configuration/service wiring,
+  the premium repository/store, cached entitlement keys, and root entitlement
+  hydration.
+- Removed the paywall, purchase/restore/trial/promo UI and translations.
+- Removed theme locks and premium recommendation metadata. Every theme,
+  collection story, AI insight, ritual, and app surface is available to every
+  user.
+- Renamed the shared animated tab bar from `ProTabBar` to `OceanTabBar`.
+- Removed unused AI request-limit code that existed only as a paid-tier gate.
+- Kept widget `isPremium: false` as a temporary native v3 schema compatibility
+  field. It is no longer connected to billing or product access.
+- Personalization hydration removes the obsolete `premiumPreference` field
+  from legacy persisted state.
+
+Native note:
+
+- Because a native dependency was removed, existing development builds must be
+  rebuilt/reinstalled before validating the final binary.
+
+Verification on 2026-07-29:
+
+- `yarn lint`: passed.
+- `yarn test --runInBand`: 14 suites, 76 tests passed.
+- Strict-unused TypeScript: passed.
+- `yarn check:widget-native`: passed.
+- `yarn check:audio-assets`: passed.
+- iOS Expo export: passed (2,905 modules).
+- `pod install`: removed `RNPurchases`, `PurchasesHybridCommon`, and
+  `RevenueCat` from the generated iOS project.
+- Public Expo config contains no payment configuration.
+- `expo-doctor`: 19/21 checks passed. The remaining checks are existing Expo
+  dependency patch/minor drift and a CocoaPods version-detection warning; pod
+  installation itself completed successfully.
 
 ## 2026-07-29 Performance And Cleanup Pass
 

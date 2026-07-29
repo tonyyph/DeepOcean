@@ -56,11 +56,12 @@ The `achievementStore` gets one new optional key `completedZoneSets: OceanZone[]
 
 - User may open app after completing a set between sessions → show modal once, then clear
 - Empty zone (no creatures/artifacts defined) → hide that set card
-- Premium gate: zone set completion is free (discovery is already free). Story details behind the locked row remain premium-gated
+- Zone set completion and every story detail are available to all users.
 
-### Premium / Free
+### Access
 
-Zone set tracking is **free for all users**. The reward is cosmetic + motivational. The content behind locked creature rows (story text) stays premium-gated as before.
+Zone set tracking and creature stories are **free for all users**. No collection
+row or narrative detail should introduce a payment gate.
 
 ### Analytics Events
 
@@ -168,9 +169,11 @@ All animations respect `reducedMotion` setting.
 - App killed mid-dive, session restored → chest shown based on restored session depth
 - `naturalCompletion` (timer ran out naturally) → chest shown before the completion confirmation (feels like natural order: chest → "nice work" → level up)
 
-### Premium / Free
+### Access
 
-The Mystery Chest is **free for all users**. This is a session-completion dopamine loop, not a monetization gate. The chest animation quality is the same for free and premium — it would feel unfair to gate it.
+The Mystery Chest is **free for all users**. This is a session-completion
+dopamine loop, not a monetization gate. Every user receives the same animation
+quality and rewards.
 
 ### Analytics Events
 

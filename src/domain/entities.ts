@@ -137,62 +137,6 @@ export type AIContext = {
   recentSessions: AIRecentSession[];
 };
 
-/**
- * Premium entitlement snapshot — the resolved purchase state for a user.
- * Theme identifiers are kept as opaque strings so the domain stays
- * independent of the design-system theme registry.
- */
-export type EntitlementSnapshot = {
-  /** Lifetime / all-access pass is active. */
-  isPremium: boolean;
-  /** Individually-purchased premium theme identifiers. */
-  unlockedThemes: string[];
-  /** Active plan tier, null when not subscribed. */
-  activePlan: PlanId | null;
-  /** epoch ms the snapshot was resolved (from store or cache). */
-  resolvedAt: number;
-};
-
-/** The three plan tiers available on the paywall. */
-export type PlanId = "lifetime" | "annual" | "monthly";
-
-/** Outcome of a promo-code validation. */
-export type PromoCodeResult =
-  | { valid: false; reason: "not_found" | "expired" }
-  | { valid: true; expiresAt: number; discountLabel: string };
-
-/** Persisted state of an active free trial or promo-code unlock. */
-export type TrialState = {
-  /** ISO plan the trial applies to. */
-  planId: PlanId;
-  /** epoch ms when the trial window closes. */
-  expiresAt: number;
-  /** "trial" = 7-day free trial; "promo" = experience-code 3-day unlock. */
-  kind: "trial" | "promo";
-};
-
-/** A single buyable option surfaced on the paywall (price already localized). */
-export type PurchaseOption = {
-  /** Stable identifier used to initiate the purchase (RC package id). */
-  id: string;
-  /** Localized price string, e.g. "$9.99". */
-  priceString: string;
-  /** Underlying store product identifier. */
-  productId: string;
-};
-
-/** Offerings resolved for the current user, ready for the paywall UI. */
-export type PurchaseOffering = {
-  /** Lifetime all-access option, if configured. */
-  lifetime: PurchaseOption | null;
-  /** Annual subscription option, if configured. */
-  annual: PurchaseOption | null;
-  /** Monthly subscription option, if configured. */
-  monthly: PurchaseOption | null;
-  /** Per-theme options keyed by theme identifier. */
-  themePacks: Record<string, PurchaseOption>;
-};
-
 export type AppSettings = {
   hapticsEnabled: boolean;
   ambientVolume: number; // 0..1
@@ -224,7 +168,6 @@ export type RecommendedItem = {
   title: string;
   description: string;
   reason: string;
-  isPremium?: boolean;
 };
 
 export type RecommendedWorkflow = {
@@ -238,7 +181,6 @@ export type RecommendedWorkflow = {
   description: string;
   steps: string[];
   estimatedTime?: string;
-  isPremium?: boolean;
 };
 
 export type AIRecommendation = {
@@ -257,7 +199,6 @@ export type OnboardingPersonalization = {
   selectedWorkflow: RecommendedWorkflow["id"] | null;
   lastActiveWorkflow: RecommendedWorkflow["id"] | null;
   lastAIRecommendation: AIRecommendation | null;
-  premiumPreference: "curious" | "not_now" | "unknown";
 };
 
 /**

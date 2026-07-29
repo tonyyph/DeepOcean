@@ -1,6 +1,6 @@
 # Deep Ocean
 
-> A premium underwater exploration experience that secretly helps you focus deeply and feel emotionally calm.
+> A cinematic underwater exploration experience that helps you focus deeply and feel emotionally calm — free for every user.
 
 Built with React Native + Expo + TypeScript. The longer you focus, the deeper you dive — each ocean zone has its own light, creatures, sounds, and discoveries.
 

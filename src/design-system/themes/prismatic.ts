@@ -16,7 +16,6 @@ type PrismaticSpec = {
   description: string;
   colorStory: readonly string[];
   effectDescription: string;
-  premium: boolean;
   accent: string;
   accentSoft: string;
   background: string;
@@ -60,7 +59,6 @@ function makeTheme(spec: PrismaticSpec): AppTheme {
     description: spec.description,
     colorStory: spec.colorStory,
     effectDescription: spec.effectDescription,
-    premium: spec.premium,
     combo: spec.combo,
     colors: {
       background: spec.background,
@@ -117,7 +115,6 @@ export const prismLightTheme = makeTheme({
   ],
   effectDescription:
     "Large prism beams descend from above while soft golden rays breathe behind the dive.",
-  premium: false,
   accent: "#FFE9A6",
   accentSoft: "#BFF7FF",
   background: "#05070F",
@@ -167,7 +164,6 @@ export const prismFireTheme = makeTheme({
   ],
   effectDescription:
     "Flame sparks rise from the bottom with quick heat pulses and orange edge glow.",
-  premium: false,
   accent: "#FF6A3D",
   accentSoft: "#FFD36A",
   background: "#12040A",
@@ -215,7 +211,6 @@ export const prismWaterTheme = makeTheme({
   ],
   effectDescription:
     "Round bubbles drift in wave paths while the whole background swells like a tide.",
-  premium: false,
   accent: "#48E6FF",
   accentSoft: "#74F7C8",
   background: "#020A17",
@@ -262,7 +257,6 @@ export const prismAirTheme = makeTheme({
   ],
   effectDescription:
     "Thin wind motes sweep horizontally in wide arcs, making the canvas feel fast and airy.",
-  premium: true,
   accent: "#BDEBFF",
   accentSoft: "#DDF7FF",
   background: "#060B16",
@@ -310,7 +304,6 @@ export const prismNatureTheme = makeTheme({
   ],
   effectDescription:
     "Living spores orbit and bloom around the center, like bioluminescent growth opening in the dark.",
-  premium: true,
   accent: "#74FF9F",
   accentSoft: "#D4FF7A",
   background: "#04100A",
@@ -354,12 +347,11 @@ export const prismIceTheme = makeTheme({
     "A diamond frost fusion: quiet blue-white glass, snow particles, and precise contrast.",
   colorStory: [
     "Primary: frost cyan for crisp focus signals.",
-    "Secondary: white crystal for premium glow and clean borders.",
+    "Secondary: white crystal for luminous glow and clean borders.",
     "Base: cold blue-black panels for a sharp frozen read."
   ],
   effectDescription:
     "Small frost crystals fall precisely through a cold blue-white aura with restrained pulses.",
-  premium: true,
   accent: "#A9F4FF",
   accentSoft: "#FFFFFF",
   background: "#04101C",
@@ -406,7 +398,6 @@ export const prismStormTheme = makeTheme({
   ],
   effectDescription:
     "Lightning glints jump in stepped zigzags, flickering much faster than other elements.",
-  premium: true,
   accent: "#B18CFF",
   accentSoft: "#55F3FF",
   background: "#070616",
@@ -454,7 +445,6 @@ export const prismMagmaTheme = makeTheme({
   ],
   effectDescription:
     "Heavy lava globes rise from the bottom while a molten lower glow expands slowly.",
-  premium: true,
   accent: "#FF8A2A",
   accentSoft: "#E8FF6D",
   background: "#130604",
@@ -502,7 +492,6 @@ export const prismMysticTheme = makeTheme({
   ],
   effectDescription:
     "Mystic orbs orbit the center in soft turquoise-violet loops, halfway between tide and spell.",
-  premium: true,
   accent: "#82FFD9",
   accentSoft: "#D7A6FF",
   background: "#050C12",
@@ -545,13 +534,12 @@ export const prismDarkTheme = makeTheme({
   description:
     "A final eclipse fusion: black-violet surfaces, crimson edges, and restrained power.",
   colorStory: [
-    "Primary: eclipse violet for premium focus and selected states.",
+    "Primary: eclipse violet for focused and selected states.",
     "Secondary: crimson rose for dangerous highlights and sharp borders.",
     "Base: near-black violet for maximum contrast and final-form intensity."
   ],
   effectDescription:
     "Eclipse orbs orbit slowly around the center with dark-violet pulses and crimson edges.",
-  premium: true,
   accent: "#C77DFF",
   accentSoft: "#FF4E88",
   background: "#030108",

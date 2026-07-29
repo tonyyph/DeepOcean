@@ -93,8 +93,7 @@ export const vi = {
         title: "Workflow làm việc sâu",
         description: "Block chú ý dài hơn cho việc giá trị nhất.",
         steps: ["Dọn nhiễu", "Lặn 45 phút", "Hồi phục 5 phút"],
-        estimatedTime: "45 phút mỗi vòng",
-        isPremium: true
+        estimatedTime: "45 phút mỗi vòng"
       },
       recovery: {
         id: "recovery" as const,
@@ -163,11 +162,6 @@ export const vi = {
     themePickerTitle: "Chọn chủ đề cho app",
     themePickerSub:
       "Mỗi theme thay đổi toàn bộ màu, chữ, hạt lơ lửng — cả cảm giác lặn cũng khác.",
-    themePickerPremiumActive:
-      "Chọn bầu không khí hợp nhất với phiên tập trung tối nay.",
-    themeLockedCount: (count: number) =>
-      `Có ${count} theme để chọn`,
-    proOnly: "",
     themeFont: "Font",
     themeParticles: "Hạt",
     themeColorIdentity: "Bản sắc màu",
@@ -181,19 +175,6 @@ export const vi = {
     themeCombinationDescription: (names: string) =>
       `Kết hợp với nguyên tố phù hợp để tạo: ${names}.`,
     applyTheme: "Áp dụng chủ đề",
-    premium: "DeepOcean",
-    premiumDesc: "Theme, phân tích sâu và nhật ký thám hiểm đầy đủ",
-    premiumActive: "Toàn bộ công cụ tập trung đã sẵn sàng.",
-    premiumActiveBadge: "SẴN SÀNG",
-    premiumSignalPlan: "KẾ HOẠCH",
-    premiumSignalPlanValue: "Workflow cá nhân đang bật",
-    premiumSignalInsight: "INSIGHT",
-    premiumSignalInsightValue: "Pattern tuần đã sẵn sàng",
-    premiumSignalTheme: "THEME",
-    premiumSignalThemeValue: "Visual đã sẵn sàng",
-    premiumPreviewPlan: "Xem trước: AI plan đổi theo mục tiêu bạn chọn.",
-    premiumPreviewInsight:
-      "Xem trước: streak, tỉ lệ hoàn thành và pattern tâm trạng sẽ thích nghi theo thời gian.",
     changeGoals: "Đổi mục tiêu & workflow",
     changeGoalsDesc: "Dựng lại kế hoạch lặn cá nhân",
     confirm: "Xác nhận",
@@ -213,10 +194,6 @@ export const vi = {
     showDiscoveries: "Thông báo khám phá",
     showDiscoveriesDesc: "Hiện pop-up khi bắt gặp sinh vật/cổ vật",
     notifications: "THÔNG BÁO",
-    devEnablePremium: "Bật toàn quyền",
-    devEnablePremiumDesc:
-      "Bật nhanh toàn quyền cục bộ để test feature gate",
-    developer: "NHÀ PHÁT TRIỂN",
     about: "VỀ ỨNG DỤNG",
     legal: "PHÁP LÝ",
     appVersion: "Phiên bản",
@@ -446,75 +423,6 @@ export const vi = {
     completeTitle: "CHUYẾN LẶN HOÀN TẤT",
     completeMsg: "Phiên tập trung đã hoàn thành. Hít một hơi và nổi lên nhé.",
     completeCta: "Nổi lên"
-  },
-  paywall: {
-    title: "Quyền truy cập DeepOcean",
-    subtitle:
-      "Theme, phân tích AI sâu hơn và nhật ký thám hiểm đầy đủ đều có sẵn trong bản này.",
-    compareTitle: "Công cụ có sẵn",
-    compareFree: "Bản thường",
-    comparePro: "Có sẵn",
-    compareThemesLabel: "Theme có thể dùng",
-    compareThemesFree: "1 theme",
-    compareThemesPro: "Toàn bộ",
-    compareJournalLabel: "Nhật ký thám hiểm",
-    compareJournalFree: "Chỉ xem nhá hàng",
-    compareJournalPro: "Xem đầy đủ",
-    compareAiLabel: "Hướng dẫn AI",
-    compareAiFree: "Cơ bản",
-    compareAiPro: "Phân tích sâu",
-    unlockingTheme: (name: string) => `Mở khoá "${name}"`,
-    unlockingThemeHint: "Theme này có sẵn. Áp dụng trong phần chọn chủ đề.",
-    benefits: [
-      {
-        icon: "water",
-        title: "Công cụ lặn cốt lõi",
-        body: "Timer, XP, streak và lịch sử thám hiểm luôn mở cho mọi thợ lặn."
-      },
-      {
-        icon: "diamond",
-        title: "Toàn bộ theme",
-        body: "Giao diện riêng cho toàn app: bảng màu, font chữ, hạt lơ lửng và sương sâu."
-      },
-      {
-        icon: "sparkles",
-        title: "Phân tích AI sâu",
-        body: "Nhịp tập trung, kế hoạch theo tâm trạng và bài thở cá nhân hoá theo thói quen lặn."
-      },
-      {
-        icon: "telescope",
-        title: "Nhật ký thám hiểm đầy đủ",
-        body: "Đọc truyền thuyết, giả thuyết và ghi chú mật phía sau từng sinh vật/cổ vật đã khám phá."
-      }
-    ] as const,
-    planLifetime: "MÃI MÃI",
-    planAnnual: "1 NĂM",
-    planMonthly: "THÁNG",
-    planLifetimeSub: "một lần",
-    planMonthlySub: "/ tháng",
-    lifetimeCta: "LIFETIME — MỞ TẤT CẢ",
-    lifetimePrice: "799.000đ",
-    annualCta: "1 NĂM — TỐT NHẤT",
-    annualPrice: "299.000đ / năm",
-    annualPricePerMonth: "24.917đ / tháng",
-    annualSaving: "Tiết kiệm 50%",
-    monthlyCta: "THEO THÁNG",
-    monthlyPrice: "49.000đ / tháng",
-    trialBadge: "7 NGÀY MIỄN PHÍ",
-    trialDescription:
-      "Trải nghiệm miễn phí 7 ngày. Hủy bất cứ lúc nào trước khi gia hạn.",
-    trialCta: "BẮT ĐẦU DÙNG THỬ MIỄN PHÍ",
-    promoPlaceholder: "Mã trải nghiệm",
-    promoApply: "ÁP DỤNG",
-    promoInvalid: "Mã không hợp lệ",
-    promoExpired: "Mã đã hết hạn",
-    promoSuccess: (days: number) => `Hoạt động · còn ${days} ngày`,
-    restore: "KHÔI PHỤC GIAO DỊCH",
-    unavailable: "Bản dựng này chưa hỗ trợ mua hàng.",
-    errorTitle: "Mua hàng thất bại",
-    errorBody: "Đã có lỗi xảy ra. Bạn chưa bị trừ tiền — vui lòng thử lại.",
-    disclaimer:
-      "Thanh toán qua App Store / Google Play. Gói đăng ký tự gia hạn. Hủy bất kỳ lúc nào."
   },
   achievement: {
     zoneUnlocked: "VÙNG MỚI MỞ KHOÁ",

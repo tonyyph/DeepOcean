@@ -121,7 +121,7 @@ Snapshot persistence for native widget rendering:
 - Storage key: app.widget.snapshot
 
 Snapshot schema v3 contains:
-- premium status and locale
+- legacy `isPremium: false` compatibility field and locale
 - preferred duration and active session id/status/start/elapsed/target/expected end
 - streak, today/weekly focus, and deterministic targets
 - current/last zone and depth
@@ -181,7 +181,7 @@ ASCII:
 
 ## Large
 
-Purpose: command center for premium/power users.
+Purpose: command center for focused power users.
 
 Layout:
 - Top: CTA + timer/progress summary
@@ -207,7 +207,7 @@ ASCII:
 - Active: Resume/Pause based on session state
 - Loading: CTA disabled + inline progress indicator
 - Error: keep CTA visible with retry path
-- Premium: richer visual polish + extra quick actions + deeper insight
+- Every user receives the same visual polish, quick actions, and insight.
 
 ## Visual Hierarchy
 
@@ -220,13 +220,16 @@ Hide first when constrained:
 - tertiary metrics
 - descriptive labels that duplicate icon meaning
 
-## Premium Differentiation
+## Access
 
-Premium users get immediately visible superiority:
-- better visual treatment (gradient accents, progress ring animation)
-- additional quick actions (ambient sound, smart 50m preset)
-- richer context (focus quality, prediction)
-- higher feedback fidelity (action confirmation animation)
+Widget features are free for every user:
+- full visual treatment (gradient accents and progress ring animation)
+- all available quick actions
+- complete context and focus insights
+- the same action feedback fidelity
+
+The v3 `isPremium` snapshot field is always `false` and remains only because
+native widget decoders still expect it. It must not be used as a feature gate.
 
 ## Platform Implementation Notes
 
@@ -334,7 +337,7 @@ npx eas-cli build:inspect --platform ios --stage archive \
 12. Same route and params skip navigation; changed params replace without
     stacking another copy.
 13. Successful or invalid handling leaves no pending external action in MMKV.
-14. Premium flag and preferred duration reflect in snapshot.
+14. Legacy `isPremium` remains `false`; preferred duration reflects in snapshot.
 15. `yarn check:widget-native` passes after prebuild/plugin changes.
 16. Generated iOS widgets render without redacted placeholders; bundled raster
    images must stay within WidgetKit-safe dimensions.

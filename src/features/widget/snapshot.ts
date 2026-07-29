@@ -3,7 +3,7 @@ import { publishWidgetSnapshot } from "@/core/widget/WidgetSnapshotBridge";
 import { container } from "@/data/container";
 import type { DiveSession } from "@/domain/entities";
 import { ZONE_TABLE } from "@/features/ocean/zones";
-import { useDiveSession, usePremium, useSettings } from "@/stores";
+import { useDiveSession, useSettings } from "@/stores";
 import { getWidgetFocusMetrics } from "./metrics";
 import { getWidgetPrimaryAction } from "./policy";
 import { getWidgetDiveSyncSignature } from "./snapshotSyncPolicy";
@@ -22,7 +22,6 @@ export async function buildWidgetSnapshot(
   now = Date.now()
 ): Promise<WidgetSnapshot> {
   const dive = useDiveSession.getState();
-  const premium = usePremium.getState();
   const settings = useSettings.getState();
   const [profile, sessions, collection] = await Promise.all([
     container.diver.get(),
@@ -44,7 +43,9 @@ export async function buildWidgetSnapshot(
   return {
     schemaVersion: 3,
     capturedAt: now,
-    isPremium: premium.isPremium,
+    // Retained for native widget schema compatibility. Billing has been
+    // removed and every app feature is available without an entitlement.
+    isPremium: false,
     language: settings.language,
     preferredMinutes: settings.preferredSessionMinutes,
     streakDays: profile.currentStreakDays,
@@ -117,12 +118,10 @@ export function installWidgetSnapshotSync(): () => void {
       ),
     sync
   );
-  const unsubscribePremium = usePremium.subscribe(sync);
   const unsubscribeSettings = useSettings.subscribe(sync);
   return () => {
     if (timer) clearTimeout(timer);
     unsubscribeDive();
-    unsubscribePremium();
     unsubscribeSettings();
   };
 }

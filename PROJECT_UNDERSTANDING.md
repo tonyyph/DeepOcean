@@ -1,16 +1,17 @@
 # Deep Ocean — Project Understanding
 
-> Generated: 2026-06-24. Cross-referenced with README.md, AGENTS.md, summary.md, docs/app-uml.md, and source code.
+> Generated: 2026-06-24. Free-access architecture refreshed 2026-07-29.
 
 ---
 
 ## 1. Product Summary
 
-**Deep Ocean** is a premium iOS/Android focus timer disguised as an underwater exploration game. The core mechanic: the longer you focus, the deeper you dive. Each ocean zone (Surface → Twilight → Midnight → Abyss → Hadal Trench) unlocks at increasing focus-minute thresholds and brings its own light, ambient audio, particle effects, creatures, and artifacts.
+**Deep Ocean** is a cinematic iOS/Android focus timer disguised as an underwater exploration game. The core mechanic: the longer you focus, the deeper you dive. Each ocean zone (Surface → Twilight → Midnight → Abyss → Hadal Trench) unlocks at increasing focus-minute thresholds and brings its own light, ambient audio, particle effects, creatures, and artifacts.
 
 **Emotional hook:** calm, cinematic, atmospheric — designed to make focus feel like an adventure rather than a chore.
 
-**Monetisation:** RevenueCat-backed premium (lifetime / annual / monthly subscriptions, per-theme packs). Free tier has limited collection content and no ProTabBar.
+**Access model:** free for every user. The app has no subscriptions, in-app
+purchases, trials, promo codes, payment restoration, or paid feature gates.
 
 **Companion app surfaces:**
 - iOS/Android home-screen widgets (3 designs: Ocean Portal, Diving Instrument, Living Ocean)
@@ -39,7 +40,7 @@ app/  →  src/screens/  →  src/features/ + src/stores/  →  src/data/  →  
 | Feature layer | `src/features/` | Testable, pure-ish logic: engines, hooks, policies, selectors. |
 | Store layer | `src/stores/` | Zustand reactive state. Session engine lives here. |
 | Data layer | `src/data/` | Concrete repositories + AI gateways. Wired in `container.ts`. |
-| Core layer | `src/core/` | Infrastructure — audio, haptics, storage, query, IAP, notifications, i18n. |
+| Core layer | `src/core/` | Infrastructure — audio, haptics, storage, query, notifications, i18n. |
 | Design system | `src/design-system/` | Tokens, themes, atoms, scenes. Single source of UI truth. |
 | Domain | `src/domain/` | Pure TypeScript types and repository interfaces. Zero dependencies. |
 
@@ -58,16 +59,13 @@ App launch
                  │    └─ tap Begin Dive → /dive (DiveScreen, gestureEnabled: false)
                  ├─ /(tabs)/collection  CollectionScreen
                  │    └─ tap row → CreatureStorySheet (bottom sheet)
-                 │    └─ locked Pro → PaywallSheet
                  ├─ /(tabs)/stats       StatsScreen
                  │    └─ tap session → /session/[id] (SessionDetailScreen)
                  ├─ /(tabs)/ai          AIScreen
-                 │    └─ ProInsights locked → PaywallSheet
                  └─ /(tabs)/profile     ProfileScreen
                       ├─ ThemePickerSheet
                       ├─ LanguagePickerSheet
-                      ├─ ReminderTimePickerSheet
-                      └─ PaywallSheet
+                      └─ ReminderTimePickerSheet
 
 /widget (transparent modal, animation: none)
   └─ DeepLinkActionRouter → dispatches command → navigates to tab / dive
@@ -93,7 +91,6 @@ deepocean-widget://widget?action=... (widget URL scheme)
 |---|---|---|---|
 | `useDiveSession` | `diveSessionStore.ts` | MMKV `dive.active_session` (compact runtime snapshot) | Live dive engine — tick, audio, haptics, discoveries, rewards |
 | `useSettings` | `settingsStore.ts` | MMKV `app.settings` | All user preferences (haptics, volume, language, reminders, preferred duration) |
-| `usePremium` | `premiumStore.ts` | MMKV `app.premium.snapshot` | Entitlement mirror over RevenueCat |
 | `useThemeStore` | `themeStore.ts` | MMKV `app.theme` | Active theme id |
 | `useAchievements` | `achievementStore.ts` | MMKV `app.achievements` | Unlocked zones, title achievements, XP milestones |
 | `usePersonalization` | `personalizationStore.ts` | MMKV (onboarding personalization) | Goal selection, workflow, onboarding state |
@@ -115,9 +112,6 @@ app.achievements
 app.notifications.schedule
 app.mood
 app.ai.cache
-app.premium.snapshot
-app.premium.trial
-app.premium.promo_codes
 app.widget.snapshot
 dive.active_session     ← runtime session restore (v3 schema)
 ```
@@ -148,7 +142,6 @@ Priority chain: `Gemini Flash → Groq (Llama/Qwen) → OpenRouter free model �
 | `MoodRepository` | MMKV `app.mood` | Current mood record |
 | `NotificationRepository` | MMKV `app.notifications.schedule` | Persisted OS notification schedule |
 | `AICompanionRepository` | MMKV `app.ai.cache` + AI providers | AI response cache + generation |
-| `PremiumRepository` | MMKV `app.premium.*` + RevenueCat | Entitlements, trial, promo codes |
 
 ### Composition root
 
@@ -186,18 +179,18 @@ motion:
 
 10 named themes, all typed as `AppTheme`:
 
-| ID | Name | Premium? |
+| ID | Name | Access |
 |---|---|---|
-| `prismLight` | Light | No (default free) |
-| `prismFire` | Fire | Yes |
-| `prismWater` | Water | Yes |
-| `prismAir` | Air | Yes |
-| `prismNature` | Nature | Yes |
-| `prismIce` | Ice | Yes |
-| `prismStorm` | Storm | Yes |
-| `prismMagma` | Magma | Yes |
-| `prismMystic` | Mystic | Yes |
-| `prismDark` | Dark | Yes |
+| `prismLight` | Light | Free |
+| `prismFire` | Fire | Free |
+| `prismWater` | Water | Free |
+| `prismAir` | Air | Free |
+| `prismNature` | Nature | Free |
+| `prismIce` | Ice | Free |
+| `prismStorm` | Storm | Free |
+| `prismMagma` | Magma | Free |
+| `prismMystic` | Mystic | Free |
+| `prismDark` | Dark | Free |
 
 Each theme carries: `colors`, `gradients`, `fonts`, `particles` (style + effect + hues + vignette), `typography`, `radii`, `spacing`, `surfaces`, `shadows`, `motion`.
 
@@ -221,7 +214,6 @@ Each theme carries: `colors`, `gradients`, `fonts`, `particles` (style + effect 
 | `KpiCard` | Stat metric card (streak, dives, level, etc.) |
 | `GuidanceCard` | Dismissible hint/tip panel |
 | `OptionPill` | Selectable pill chip (quick duration selector, filter) |
-| `PremiumBadge` | "Pro" badge overlay |
 | `ModalFrame` | Centered modal shell |
 | `ConfirmModal` | Danger/confirm dialog (abort dive, etc.) |
 | `AchievementModal` | Zone-unlock celebration modal |
@@ -243,8 +235,7 @@ Each theme carries: `colors`, `gradients`, `fonts`, `particles` (style + effect 
 | Component | Purpose |
 |---|---|
 | `UnderwaterCanvas` | Skia particle field — ambient particles, runs on UI thread |
-| `PaywallSheet` | Full premium purchase / trial / promo-code sheet |
-| `ProTabBar` | Premium animated tab bar (replaces default) |
+| `OceanTabBar` | Animated tab bar used by every user |
 | `CreatureStorySheet` | Bottom sheet with creature lore/story |
 | `DiscoveryOverlay` | In-dive creature/artifact discovery pop-up |
 | `DiscoveryTimeline` | Session detail discovery list |
@@ -318,7 +309,6 @@ Each theme carries: `colors`, `gradients`, `fonts`, `particles` (style + effect 
 
 - **`context.ts`** — `buildAIContext()` assembles context from profile + mood + sessions + achievements
 - **`prompts.ts`** — prompt templates per AI kind (recommendation / motivation / reflection / session summary)
-- **`useAskAgainLimit.ts`** — cooldown enforcement for "Ask Again" button
 - **`AIProvider.ts`** — provider interface
 - **`index.ts`** — exports
 
@@ -359,11 +349,14 @@ Each theme carries: `colors`, `gradients`, `fonts`, `particles` (style + effect 
 | Local Notifications | Same as iOS via `expo-notifications` | Push channels configured |
 | Deep Links | Same as iOS | `deepocean://` intent filter |
 
-### Premium / IAP
+### Free Access
 
-- RevenueCat SDK via `react-native-purchases` (`src/core/iap/RevenueCatService.ts`)
-- Store: `src/stores/premiumStore.ts`
-- Config: `src/core/config/iapConfig.ts`
+- No payment SDK, billing repository, entitlement store, trial, promo, or
+  restore-purchase flow.
+- All themes, collection stories, AI insights, rituals, and history are
+  available to every user.
+- The widget snapshot's `isPremium: false` field exists only for compatibility
+  with the native v3 schema.
 
 ### Fonts
 
@@ -381,7 +374,6 @@ Sora, Inter, Manrope, SpaceGrotesk, JetBrainsMono — loaded in `RootLayout` bef
 | Web visual QA | Marketing `webapp/` hasn't had final device/browser pass before publishing |
 | `ios/` / `android/` | Generated projects in `.gitignore`; widget native changes require `prebuild` + `yarn widget` to validate |
 | `any` usage | TypeScript strict + `noUncheckedIndexedAccess` enforced, but check `src/data/gateways/` for provider response casting |
-| Legacy theme IDs | `premiumStore.ts` maps 15 old theme names to new `prismX` IDs via `LEGACY_THEME_IDS` — eventual migration debt |
 
 ---
 
@@ -389,7 +381,7 @@ Sora, Inter, Manrope, SpaceGrotesk, JetBrainsMono — loaded in `RootLayout` bef
 
 | Risk | Mitigation |
 |---|---|
-| RevenueCat not configured | `PremiumRepository` returns unavailable/locked states, not fake unlocks |
+| Paid access accidentally reintroduced | Keep payment dependencies and entitlement gates out of runtime; all features remain free |
 | AI keys missing | Falls back to offline composer — never breaks app |
 | Native widget changes | Only modify plugin sources (`plugins/`), not generated `ios/android/` files. Run `yarn check:widget-native` |
 | Session restore race (cold start) | `DiveScreen` waits for `isReady` before applying fallback; `DeepLinkActionRouter` waits for hydration |
@@ -402,7 +394,6 @@ Sora, Inter, Manrope, SpaceGrotesk, JetBrainsMono — loaded in `RootLayout` bef
 
 - Drop real MP3s into `assets/audio/{surface,twilight,midnight,abyss,trench}.mp3` and update `ZONE_SOURCES` in `AmbientAudioManager.ts` to enable full audio
 - Set `EXPO_PUBLIC_GEMINI_API_KEY` (+ others) to enable live AI companion
-- Configure RevenueCat key in `src/core/config/iapConfig.ts` to enable real IAP
 - Add Victory Native for richer stats charts
 - Add Detox E2E test coverage for the dive session flow
 
@@ -510,7 +501,6 @@ Always call `writeWidgetSnapshot()` after any state change that the widget shoul
 | Change haptic vocabulary | `src/core/haptics/index.ts` |
 | Change color tokens | `src/design-system/tokens.ts` |
 | Add/edit a theme | `src/design-system/themes/` |
-| Change paywall UI/logic | `src/design-system/scenes/PaywallSheet.tsx` + `src/stores/premiumStore.ts` |
 | Change widget behavior | `src/features/widget/` + `app/widget.tsx` |
 | Change notification reminders | `src/features/notifications/` |
 | Change AI prompts | `src/features/ai/prompts.ts` |
@@ -518,5 +508,4 @@ Always call `writeWidgetSnapshot()` after any state change that the widget shoul
 | Change onboarding flow | `src/screens/OnboardingScreen.tsx` + `src/features/onboarding/` |
 | Change root boot sequence | `app/_layout.tsx` |
 | Add/change translations | `src/core/i18n/translations/en.ts` + `vi.ts` |
-| IAP / RevenueCat config | `src/core/config/iapConfig.ts` + `src/core/iap/RevenueCatService.ts` |
 | Widget native source | `plugins/focus-widget/native/` (never edit generated `ios/`/`android/` directly) |

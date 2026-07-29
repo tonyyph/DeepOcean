@@ -35,7 +35,6 @@ export type { ScreenTransitionOverlayProps } from "./atoms/ScreenTransitionOverl
 export { ThemePickerSheet } from "./scenes/ThemePickerSheet";
 export { LanguagePickerSheet } from "./scenes/LanguagePickerSheet";
 export { ReminderTimePickerSheet } from "./scenes/ReminderTimePickerSheet";
-export { PaywallSheet } from "./scenes/PaywallSheet";
 export { CreatureStorySheet } from "./scenes/CreatureStorySheet";
 export type { StoryRow } from "./scenes/CreatureStorySheet";
 export { DiscoveryOverlay } from "./scenes/DiscoveryOverlay";
@@ -44,7 +43,7 @@ export { SessionTimeline } from "./scenes/SessionTimeline";
 export type { SessionTimelineProps } from "./scenes/SessionTimeline";
 export { DiscoveryTimeline } from "./scenes/DiscoveryTimeline";
 export type { DiscoveryTimelineProps } from "./scenes/DiscoveryTimeline";
-export { ProTabBar } from "./scenes/ProTabBar";
+export { OceanTabBar } from "./scenes/OceanTabBar";
 
 // Theme engine
 export { useTheme, getCurrentTheme } from "./useTheme";

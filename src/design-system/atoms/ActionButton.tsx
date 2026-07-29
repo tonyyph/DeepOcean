@@ -15,7 +15,7 @@ import { useThemedStyles } from "../useThemedStyles";
 import { useSpringPress } from "../animations";
 import { Pressable, PressableProps } from "react-native-gesture-handler";
 
-type Tone = "primary" | "secondary" | "danger" | "premium";
+type Tone = "primary" | "secondary" | "danger";
 type Size = "sm" | "md" | "lg";
 
 type Props = Omit<PressableProps, "children"> & {
@@ -41,14 +41,9 @@ export const ActionButton = React.memo(function ActionButton({
 }: Props) {
   const t = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const isPrimary = tone === "primary" || tone === "premium";
+  const isPrimary = tone === "primary";
   const radius = t.radii.pill;
-  const toneColor =
-    tone === "danger"
-      ? t.colors.danger
-      : tone === "premium"
-        ? t.colors.premium
-        : t.colors.accent;
+  const toneColor = tone === "danger" ? t.colors.danger : t.colors.accent;
   const foregroundColor = isPrimary
     ? readableOn(toneColor, t.colors.background, t.colors.text)
     : toneColor;
@@ -87,11 +82,7 @@ export const ActionButton = React.memo(function ActionButton({
         >
           {isPrimary ? (
             <LinearGradient
-              colors={
-                tone === "premium"
-                  ? [t.colors.premium, t.colors.warning]
-                  : [t.colors.accent, t.colors.accent]
-              }
+              colors={[t.colors.accent, t.colors.accent]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={StyleSheet.absoluteFill}

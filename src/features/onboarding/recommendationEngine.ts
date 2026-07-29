@@ -47,10 +47,7 @@ export function recommendFallback({
     selectedGoals.length > 0 ? uniqueGoals(selectedGoals) : ["improve_focus"];
   const workflowId = pickWorkflow(goals);
   const workflow = workflowCopy(language, workflowId, usage?.preferredMinutes);
-  const items = ensurePremiumItem(
-    goals.slice(0, 4).map((goal, index) => itemCopy(language, goal, index)),
-    language
-  );
+  const items = goals.slice(0, 4).map((goal) => itemCopy(language, goal));
 
   return {
     recommendedItems: items,
@@ -106,41 +103,13 @@ function uniqueGoals(goals: readonly GoalId[]): GoalId[] {
   });
 }
 
-function ensurePremiumItem(
-  items: readonly RecommendedItem[],
-  language: Language
-): RecommendedItem[] {
-  if (items.some((item) => item.isPremium)) return [...items];
-
-  const trackProgressIndex = items.findIndex(
-    (item) => item.id === "item.track_progress"
-  );
-  if (trackProgressIndex >= 0) {
-    return items.map((item, index) =>
-      index === trackProgressIndex ? { ...item, isPremium: true } : item
-    );
-  }
-
-  return [
-    ...items,
-    itemCopy(language, "track_progress", items.length, true)
-  ];
-}
-
-function itemCopy(
-  language: Language,
-  goal: GoalId,
-  index: number,
-  forcePremium = false
-): RecommendedItem {
-  const isPremium = forcePremium || index === 2;
+function itemCopy(language: Language, goal: GoalId): RecommendedItem {
   const copy = ITEM_COPY[language][goal];
   return {
     id: `item.${goal}`,
     title: copy.title,
     description: copy.description,
-    reason: copy.reason,
-    isPremium
+    reason: copy.reason
   };
 }
 
@@ -158,14 +127,13 @@ function workflowCopy(
     estimatedTime:
       language === "vi"
         ? `${preferredMinutes} phút mỗi vòng`
-        : `${preferredMinutes} min per round`,
-    isPremium: id === "deep_work"
+        : `${preferredMinutes} min per round`
   };
 }
 
 const ITEM_COPY: Record<
   Language,
-  Record<GoalId, Omit<RecommendedItem, "id" | "isPremium">>
+  Record<GoalId, Omit<RecommendedItem, "id">>
 > = {
   en: {
     improve_focus: {
@@ -257,7 +225,7 @@ const WORKFLOW_COPY: Record<
   Language,
   Record<
     RecommendedWorkflow["id"],
-    Omit<RecommendedWorkflow, "id" | "estimatedTime" | "isPremium">
+    Omit<RecommendedWorkflow, "id" | "estimatedTime">
   >
 > = {
   en: {
@@ -268,7 +236,7 @@ const WORKFLOW_COPY: Record<
     },
     deep_work: {
       title: "Deep work workflow",
-      description: "A premium-style plan for longer protected attention.",
+      description: "A focused plan for longer protected attention.",
       steps: ["Clear distractions", "Dive 45 minutes", "Recover for 5 minutes"]
     },
     recovery: {
@@ -295,7 +263,7 @@ const WORKFLOW_COPY: Record<
     },
     deep_work: {
       title: "Workflow làm việc sâu",
-      description: "Kế hoạch kiểu premium cho một block chú ý được bảo vệ lâu hơn.",
+      description: "Kế hoạch cho một block chú ý được bảo vệ lâu hơn.",
       steps: ["Dọn nhiễu", "Lặn 45 phút", "Hồi phục 5 phút"]
     },
     recovery: {

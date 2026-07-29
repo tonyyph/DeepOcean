@@ -15,7 +15,7 @@ import {
   useTrackActiveRoute,
   writeWidgetSnapshot
 } from "@/features/widget";
-import { useDiveSession, usePremium, useSettings } from "@/stores";
+import { useDiveSession, useSettings } from "@/stores";
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -123,9 +123,6 @@ export default function RootLayout() {
       await SplashScreen.hideAsync();
       await checkAndForceUpdates();
       await syncDiveReminders();
-      // Resolve premium entitlements from the store (offline-safe; no-op when
-      // RevenueCat is not configured).
-      await usePremium.getState().hydrate();
       void writeWidgetSnapshot();
     })();
   }, [fontsLoaded]);

@@ -1,4 +1,4 @@
-import { ProTabBar, useTheme } from "@/design-system";
+import { OceanTabBar, useTheme } from "@/design-system";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { Tabs } from "expo-router";
@@ -62,8 +62,8 @@ export default function TabsLayout() {
     [t]
   );
 
-  const renderProTabBar = useMemo(
-    () => (props: BottomTabBarProps) => <ProTabBar {...props} />,
+  const renderOceanTabBar = useMemo(
+    () => (props: BottomTabBarProps) => <OceanTabBar {...props} />,
     []
   );
 
@@ -71,7 +71,7 @@ export default function TabsLayout() {
     <Tabs
       detachInactiveScreens
       screenOptions={screenOptions}
-      tabBar={renderProTabBar}
+      tabBar={renderOceanTabBar}
     >
       <Tabs.Screen
         name="index"

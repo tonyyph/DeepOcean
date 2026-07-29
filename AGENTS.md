@@ -4,7 +4,7 @@ Use this file as the first-stop context when working in this repository.
 
 ## Project Shape
 
-Deep Ocean is a premium focus app where a focus session is represented as an underwater dive. The root project is an Expo/React Native app with TypeScript, Expo Router, Zustand, React Query, MMKV, Skia, Reanimated, RevenueCat, notifications, and native widget scaffolding. There is also a separate Next.js marketing/landing web app in `webapp/`; follow `webapp/AGENTS.md` before changing that app.
+Deep Ocean is a cinematic focus app where a focus session is represented as an underwater dive. The root project is an Expo/React Native app with TypeScript, Expo Router, Zustand, React Query, MMKV, Skia, Reanimated, notifications, and native widget scaffolding. There is also a separate Next.js marketing/landing web app in `webapp/`; follow `webapp/AGENTS.md` before changing that app.
 
 Important paths:
 
@@ -13,7 +13,7 @@ Important paths:
 - `src/data/`: concrete repositories and AI gateways. `src/data/container.ts` wires implementations.
 - `src/features/`: feature logic, hooks, selectors, policies, deterministic engines.
 - `src/stores/`: Zustand stores. `diveSessionStore.ts` is the live session engine.
-- `src/core/`: infrastructure such as storage, audio, haptics, IAP, notifications, i18n, query client, network.
+- `src/core/`: infrastructure such as storage, audio, haptics, notifications, i18n, query client, network.
 - `src/design-system/`: themes, tokens, atoms, scenes. Prefer this over ad hoc styling.
 - `docs/widget-system.md`: widget architecture and QA notes.
 - `plugins/with-focus-widget.js` and `scripts/*widget*`: native widget config and verification.
@@ -30,7 +30,7 @@ Common commands:
 - `yarn widget`: patch and verify iOS widget target markers.
 - `yarn check:widget-native`: verify native widget wiring.
 
-Native modules such as MMKV, Skia, Reanimated, RevenueCat, and dev client mean Expo Go is not enough for full app behavior. Use a development build for native validation.
+Native modules such as MMKV, Skia, Reanimated, and dev client mean Expo Go is not enough for full app behavior. Use a development build for native validation.
 
 ## Architecture Rules
 
@@ -90,12 +90,13 @@ AI companion:
 - Providers include Gemini/OpenAI-compatible, Groq, and OpenRouter paths depending on current files.
 - Missing public API keys should fall back to offline/cached companion behavior, not break the app.
 
-Premium/IAP:
+Free access:
 
-- Config: `src/core/config/iapConfig.ts`.
-- RevenueCat service: `src/core/iap/RevenueCatService.ts`.
-- Store: `src/stores/premiumStore.ts`.
-- Missing RevenueCat keys should surface unavailable/locked states, not fake unlocks.
+- The app has no payment, subscription, trial, promo-code, or entitlement flow.
+- Every theme, AI insight, collection journal, widget, and focus feature is
+  available to every user.
+- Do not add paywalls, purchase SDKs, restore-purchase UI, or feature gates
+  without an explicit product-direction change.
 
 Notifications:
 
@@ -109,8 +110,8 @@ Notifications:
 - Do not hardcode colors, spacing, or typography unless matching an existing local exception.
 - For any user-visible content, always check and update the corresponding i18n translations for every supported language before finishing. Do not leave new screen copy, button labels, empty states, errors, notification/toast text, or accessibility labels hardcoded in one language unless the surrounding file already has a deliberate local exception.
 - The app is dark, cinematic, oceanic, and premium; keep UI dense enough for a tool but still atmospheric.
-- Tabs are in `app/(tabs)/_layout.tsx`; premium users get `ProTabBar`.
-- Root bootstraps fonts, splash, audio, updates, notifications, premium hydration, and widget sync in `app/_layout.tsx`.
+- Tabs are in `app/(tabs)/_layout.tsx` and use `OceanTabBar`.
+- Root bootstraps fonts, splash, audio, updates, notifications, and widget sync in `app/_layout.tsx`.
 
 ## Testing Guidance
 
@@ -122,14 +123,13 @@ Notifications:
   - `src/features/audio/diveAudioPolicy.test.ts`
   - `src/screens/diveLaunchPolicy.test.ts`
   - `src/screens/homeLastDiveResolver.test.ts`
-  - `src/stores/premiumStore.test.ts`
 - For narrow pure logic changes, add or update focused unit tests.
 - For app-wide changes, run `yarn lint` when practical.
 - For widget/native changes, also run `yarn check:widget-native`.
 
 ## Native Cautions
 
-- `app.json` enables the New Architecture, dev client, splash, notifications, background audio, and the custom focus widget plugin.
+- `app.json` enables the New Architecture, dev client, splash, notifications, foreground audio, and the custom focus widget plugin.
 - `ios/Podfile` has an Xcode 26 `fmt` C++17 workaround and disables bundle code signing in `post_install`; preserve these unless intentionally changing native build behavior.
 - iOS widget target wiring may be experimental and script-managed. Read `docs/widget-system.md` before changing widget native files.
 - Generated Android widget files land under `android/app/src/main/`; their
