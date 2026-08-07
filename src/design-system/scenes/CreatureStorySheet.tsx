@@ -175,13 +175,13 @@ export function CreatureStorySheet({
                 )}
               </View>
 
-              <View style={[styles.section, styles.proSection]}>
-                <View style={styles.proHeader}>
+              <View style={[styles.section, styles.journalSection]}>
+                <View style={styles.journalHeader}>
                   <Text style={[styles.sectionLabel, { color: accent }]}>
                     {tr.collection.story.journalTitle}
                   </Text>
                 </View>
-                <Text style={styles.body}>{lore.proStory}</Text>
+                <Text style={styles.body}>{lore.journal}</Text>
               </View>
             </>
           ) : (
@@ -285,14 +285,14 @@ const makeStyles = (t: AppTheme) =>
       marginTop: t.spacing[5],
       gap: t.spacing[2]
     },
-    proSection: {
+    journalSection: {
       padding: t.spacing[4],
       borderRadius: t.radii.lg,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: t.colors.borderStrong,
       backgroundColor: t.colors.panelStrong
     },
-    proHeader: {
+    journalHeader: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between"

@@ -76,7 +76,7 @@ open class FocusWidgetProvider(
     val snapshot = WidgetSnapshot.read(context)
     val views = RemoteViews(context.packageName, layout)
 
-    views.setInt(R.id.widget_root, "setBackgroundResource", backgroundFor(layout, snapshot.isPremium))
+    views.setInt(R.id.widget_root, "setBackgroundResource", backgroundFor(layout))
     views.setTextViewText(R.id.widget_primary_action, snapshot.actionTitle)
     views.setContentDescription(R.id.widget_primary_action, snapshot.actionDescription)
     views.setOnClickPendingIntent(
@@ -90,8 +90,6 @@ open class FocusWidgetProvider(
         }
       )
     )
-    views.setViewVisibility(R.id.widget_premium_badge, if (snapshot.isPremium) View.VISIBLE else View.GONE)
-
     when (layout) {
       R.layout.widget_focus_small -> bindSmall(views, snapshot)
       R.layout.widget_focus_medium -> bindMedium(views, snapshot)
@@ -133,14 +131,14 @@ open class FocusWidgetProvider(
     views.setTextViewText(R.id.widget_message, snapshot.message)
   }
 
-  private fun backgroundFor(layout: Int, premium: Boolean): Int {
+  private fun backgroundFor(layout: Int): Int {
     return when (concept) {
       WidgetConcept.PORTAL ->
         if (layout == R.layout.widget_focus_small) R.drawable.ocean_portal_square else R.drawable.ocean_portal_wide
       WidgetConcept.LIVING ->
         if (layout == R.layout.widget_focus_small) R.drawable.living_jellyfish_square else R.drawable.living_whale_wide
       WidgetConcept.INSTRUMENT ->
-        if (premium) R.drawable.widget_ocean_background_premium else R.drawable.widget_ocean_background
+        R.drawable.widget_ocean_background
     }
   }
 
@@ -164,7 +162,6 @@ class LivingOceanWidgetProvider :
 
 private data class WidgetSnapshot(
   val capturedAt: Long,
-  val isPremium: Boolean,
   val language: String,
   val preferredMinutes: Int,
   val streakDays: Int,
@@ -245,7 +242,6 @@ private data class WidgetSnapshot(
       val session = json?.optJSONObject("session")
       return WidgetSnapshot(
         capturedAt = json?.optLong("capturedAt", 0) ?: 0,
-        isPremium = json?.optBoolean("isPremium", false) ?: false,
         language = json?.optString("language", "en") ?: "en",
         preferredMinutes = json?.optInt("preferredMinutes", 25) ?: 25,
         streakDays = json?.optInt("streakDays", 0) ?: 0,

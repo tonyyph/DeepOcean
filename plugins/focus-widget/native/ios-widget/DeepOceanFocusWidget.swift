@@ -35,7 +35,6 @@ struct WidgetSnapshot: Decodable {
   }
 
   let capturedAt: Double
-  let isPremium: Bool
   let language: String
   let preferredMinutes: Int
   let streakDays: Int
@@ -52,7 +51,6 @@ struct WidgetSnapshot: Decodable {
 
   static let fallback = WidgetSnapshot(
     capturedAt: 0,
-    isPremium: false,
     language: "en",
     preferredMinutes: 25,
     streakDays: 0,

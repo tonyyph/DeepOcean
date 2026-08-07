@@ -20,8 +20,8 @@ does not represent an account tier or a paid entitlement.
 - Do not add payment SDKs, product identifiers, purchase buttons, or feature
   gates without an explicit product decision.
 - Missing AI provider keys must continue to use offline/cached behavior.
-- The widget snapshot retains `isPremium: false` only for compatibility with
-  the current native snapshot schema. It is not an entitlement check.
+- The widget snapshot no longer carries an `isPremium` field, and neither the
+  iOS nor the Android widget renders a tier badge.
 - App Store and Play Console listings must not declare in-app purchases or
   subscriptions for this build.
 

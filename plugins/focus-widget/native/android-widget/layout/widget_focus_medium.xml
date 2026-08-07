@@ -25,18 +25,6 @@
                 android:layout_height="48dp"
                 android:contentDescription="@null"
                 android:src="@drawable/deep_ocean_logo" />
-
-            <TextView
-                android:id="@+id/widget_premium_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:letterSpacing="0.1"
-                android:text="ABYSS+"
-                android:textColor="#F9C264"
-                android:textSize="8sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
         </LinearLayout>
 
         <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />

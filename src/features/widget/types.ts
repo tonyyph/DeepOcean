@@ -35,7 +35,6 @@ export type WidgetPrimaryAction =
 export type WidgetSnapshot = {
   schemaVersion: 3;
   capturedAt: number;
-  isPremium: boolean;
   language: "en" | "vi";
   preferredMinutes: number;
   streakDays: number;

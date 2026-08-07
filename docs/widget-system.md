@@ -121,7 +121,7 @@ Snapshot persistence for native widget rendering:
 - Storage key: app.widget.snapshot
 
 Snapshot schema v3 contains:
-- legacy `isPremium: false` compatibility field and locale
+- locale
 - preferred duration and active session id/status/start/elapsed/target/expected end
 - streak, today/weekly focus, and deterministic targets
 - current/last zone and depth
@@ -228,8 +228,8 @@ Widget features are free for every user:
 - complete context and focus insights
 - the same action feedback fidelity
 
-The v3 `isPremium` snapshot field is always `false` and remains only because
-native widget decoders still expect it. It must not be used as a feature gate.
+The snapshot carries no tier field. Every widget surface is available to every
+user, and no widget renders a tier badge.
 
 ## Platform Implementation Notes
 
@@ -337,7 +337,8 @@ npx eas-cli build:inspect --platform ios --stage archive \
 12. Same route and params skip navigation; changed params replace without
     stacking another copy.
 13. Successful or invalid handling leaves no pending external action in MMKV.
-14. Legacy `isPremium` remains `false`; preferred duration reflects in snapshot.
+14. No tier field or badge appears in the snapshot or on any widget surface;
+    preferred duration reflects in snapshot.
 15. `yarn check:widget-native` passes after prebuild/plugin changes.
 16. Generated iOS widgets render without redacted placeholders; bundled raster
    images must stay within WidgetKit-safe dimensions.

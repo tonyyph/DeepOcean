@@ -43,9 +43,6 @@ export async function buildWidgetSnapshot(
   return {
     schemaVersion: 3,
     capturedAt: now,
-    // Retained for native widget schema compatibility. Billing has been
-    // removed and every app feature is available without an entitlement.
-    isPremium: false,
     language: settings.language,
     preferredMinutes: settings.preferredSessionMinutes,
     streakDays: profile.currentStreakDays,

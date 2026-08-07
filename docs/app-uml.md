@@ -101,8 +101,7 @@ No payment, subscription, trial, promo, or entitlement keys are active.
 - Notifications and reminder reconciliation are idempotent.
 - Widget and Live Activity actions use the same URL/action pipeline.
 - Native widget source-of-truth lives in `plugins/focus-widget/native/`.
-- The widget snapshot keeps `isPremium: false` only as a legacy native-schema
-  compatibility field; it has no product or billing meaning.
+- The widget snapshot carries no tier or entitlement field on any platform.
 
 ## Change Map
 

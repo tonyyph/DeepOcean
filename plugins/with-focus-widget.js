@@ -176,10 +176,7 @@ function withFocusWidgetAndroidFiles(config) {
       [
         "widget_glass_panel.xml",
         "widget_ocean_background.xml",
-        "widget_ocean_background_premium.xml",
-        "widget_premium_pill.xml",
         "widget_primary_cta.xml",
-        "widget_primary_cta_premium.xml",
         "widget_progress_chip.xml",
         "widget_secondary_action.xml"
       ].forEach((fileName) => {
@@ -665,10 +662,7 @@ class FocusWidgetProvider : AppWidgetProvider() {
       [
         "widget_glass_panel.xml",
         "widget_ocean_background.xml",
-        "widget_ocean_background_premium.xml",
-        "widget_premium_pill.xml",
         "widget_primary_cta.xml",
-        "widget_primary_cta_premium.xml",
         "widget_progress_chip.xml",
         "widget_secondary_action.xml"
       ].forEach((fileName) => {
@@ -841,127 +835,6 @@ struct StartFocusIntent: AppIntent {
     // Phase 2 scaffold: wire this to native session execution in the
     // widget extension target for true no-app-open execution.
     return .result()
-  }
-}
-`
-      );
-
-      writeFile(
-        iosRoot,
-        "Widgets/DeepOceanFocusWidget.swift",
-        `import SwiftUI
-import WidgetKit
-
-struct DeepOceanWidgetEntry: TimelineEntry {
-  let date: Date
-  let title: String
-  let subtitle: String
-  let isPremium: Bool
-}
-
-struct DeepOceanWidgetProvider: TimelineProvider {
-  func placeholder(in context: Context) -> DeepOceanWidgetEntry {
-    DeepOceanWidgetEntry(
-      date: Date(),
-      title: "Start Focus",
-      subtitle: "Next: 25m",
-      isPremium: false
-    )
-  }
-
-  func getSnapshot(in context: Context, completion: @escaping (DeepOceanWidgetEntry) -> Void) {
-    completion(readEntry())
-  }
-
-  func getTimeline(in context: Context, completion: @escaping (Timeline<DeepOceanWidgetEntry>) -> Void) {
-    let entry = readEntry()
-    let next = Calendar.current.date(byAdding: .minute, value: 15, to: Date()) ?? Date().addingTimeInterval(900)
-    completion(Timeline(entries: [entry], policy: .after(next)))
-  }
-
-  private func readEntry() -> DeepOceanWidgetEntry {
-    let defaults = UserDefaults(suiteName: "${appGroup}")
-    let raw = defaults?.string(forKey: "app.widget.snapshot")
-
-    if let raw, raw.contains("resume_current") {
-      return DeepOceanWidgetEntry(
-        date: Date(),
-        title: "Resume Session",
-        subtitle: "Tap to continue",
-        isPremium: raw.contains("\\\"isPremium\\\":true")
-      )
-    }
-
-    return DeepOceanWidgetEntry(
-      date: Date(),
-      title: "Start Focus",
-      subtitle: "Next: 25m",
-      isPremium: raw?.contains("\\\"isPremium\\\":true") == true
-    )
-  }
-}
-
-struct DeepOceanFocusWidgetEntryView: View {
-  let entry: DeepOceanWidgetProvider.Entry
-
-  var body: some View {
-    ZStack {
-      LinearGradient(
-        colors: [Color(red: 0.02, green: 0.08, blue: 0.15), Color(red: 0.05, green: 0.16, blue: 0.25)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-      )
-
-      VStack(alignment: .leading, spacing: 8) {
-        Button(intent: StartFocusIntent()) {
-          Text(entry.title)
-            .font(.system(size: 17, weight: .bold))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .background(Color(red: 0.13, green: 0.89, blue: 1.0))
-            .foregroundColor(Color(red: 0.01, green: 0.06, blue: 0.11))
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-        .buttonStyle(.plain)
-
-        HStack {
-          Text(entry.subtitle)
-            .font(.system(size: 12, weight: .medium))
-            .foregroundColor(Color.white.opacity(0.8))
-          Spacer()
-          if entry.isPremium {
-            Text("PRO")
-              .font(.system(size: 10, weight: .bold))
-              .foregroundColor(Color(red: 0.13, green: 0.89, blue: 1.0))
-          }
-        }
-      }
-      .padding(12)
-    }
-    .containerBackground(for: .widget) {
-      LinearGradient(
-        colors: [
-          Color(red: 0.02, green: 0.06, blue: 0.11),
-          Color(red: 0.03, green: 0.12, blue: 0.20)
-        ],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-      )
-    }
-  }
-}
-
-struct DeepOceanFocusWidget: Widget {
-  let kind: String = "DeepOceanFocusWidget"
-
-  var body: some WidgetConfiguration {
-    StaticConfiguration(kind: kind, provider: DeepOceanWidgetProvider()) { entry in
-      DeepOceanFocusWidgetEntryView(entry: entry)
-    }
-    .configurationDisplayName("DeepOcean Focus")
-    .description("Start and control focus sessions directly from your Home Screen.")
-    .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
-    .contentMarginsDisabled()
   }
 }
 `
