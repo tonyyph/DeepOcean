@@ -1,6 +1,6 @@
 {
   "name": "deep-ocean",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "expo-router/entry",
   "private": true,
   "scripts": {
@@ -34,6 +34,7 @@
     "submit:ios:dev": "eas submit --platform ios --profile develop --latest --verbose --verbose-fastlane --wait",
     "submit:ios:test": "eas submit --platform ios --profile test --latest --verbose --verbose-fastlane --wait",
     "submit:ios:prod": "eas submit --platform ios --profile production --latest --verbose --verbose-fastlane --wait",
+    "release:ios": "npx eas-cli@latest build --platform ios --profile production --auto-submit --wait",
     "start": "expo start -c",
     "test": "jest"
   },
